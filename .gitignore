@@ -1,0 +1,14 @@
+.env
+node_modules/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+/backend/data/
+/backend/backups/
+/tailwind.generated.css
+/new pro

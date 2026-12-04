@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEARNING WITH JOSEPH | Admin Portal</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#183528}
+header{background:#064e32;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0}
+button{cursor:pointer;border:0;padding:11px 16px;border-radius:6px;font-weight:bold}
+.logout{background:#dc2626;color:white}
+.container{max-width:1200px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px #0001}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ccc;border-radius:6px}
+textarea{min-height:110px}
+.primary{background:#087443;color:white}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.stat{background:#064e32;color:white;padding:22px;border-radius:10px}
+.stat h1{font-size:30px;margin:10px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{background:#dcebe2;color:#064e32}
+.tabs button.active{background:#064e32;color:white}
+.section{display:none}
+.section.active{display:block}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #ddd}
+.table-wrap{overflow-x:auto}
+.badge{background:#d1fae5;color:#065f46;padding:5px 8px;border-radius:5px}
+#loginPage{max-width:420px;margin:80px auto}
+.hidden{display:none}
+.notice{padding:12px;background:#e0f2fe;border-radius:6px;margin:10px 0}
+@media(max-width:600px){header{font-size:13px}.container{padding:10px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>LEARNING WITH JOSEPH</h2>
+<button class="logout hidden" id="logoutBtn" onclick="logout()">Logout</button>
+</header>
+
+<!-- LOGIN -->
+
+<div id="loginPage" class="card">
+<h2>Administrator Login</h2>
+<p>Enter your administrator credentials.</p>
+
+<form id="loginForm">
+<label>Username</label>
+<input id="username" required placeholder="Administrator username">
+
+<label>Password</label>
+<input id="password" type="password" required placeholder="Administrator password">
+
+<button class="primary" style="width:100%">Login</button>
+</form>
+
+<p id="loginMessage"></p>
+</div>
+
+<!-- DASHBOARD -->
+
+<main id="dashboard" class="container hidden">
+
+<h2>Administrator Control Centre</h2>
+<p>Manage your learning website from one place.</p>
+
+<div class="stats">
+<div class="stat">
+Total Notes
+<h1 id="totalNotes">0</h1>
+</div>
+
+<div class="stat">
+Total Questions
+<h1 id="totalQuestions">0</h1>
+</div>
+
+<div class="stat">
+Published Notes
+<h1 id="publishedNotes">0</h1>
+</div>
+
+<div class="stat">
+Published Questions
+<h1 id="publishedQuestions">0</h1>
+</div>
+</div>
+
+<br>
+
+<div class="tabs">
+<button class="active" onclick="showTab('overview',this)">Overview</button>
+<button onclick="showTab('notes',this)">Manage Notes</button>
+<button onclick="showTab('questions',this)">Manage Questions</button>
+<button onclick="showTab('activity',this)">Activity Logs</button>
+</div>
+
+<!-- OVERVIEW -->
+
+<section id="overview" class="section active card">
+<h2>Welcome, Administrator!</h2>
+<p>Your control centre is ready.</p>
+<button class="primary" onclick="refreshAll()">Refresh Dashboard</button>
+</section>
+
+<!-- NOTES -->
+
+<section id="notes" class="section card">
+
+<h2>Publish Learning Notes</h2>
+
+<form id="noteForm">
+
+<label>Subject</label>
+<select id="noteSubject" required>
+<option value="">Select Subject</option>
+<option>Mathematics</option>
+<option>Science</option>
+<option>Social Studies</option>
+<option>Computing</option>
+<option>English Language</option>
+</select>
+
+<label>Grade</label>
+<select id="noteGrade" required>
+<option value="">Select Grade</option>
+<option>Basic 7</option>
+<option>Basic 8</option>
+<option>Basic 9</option>
+</select>
+
+<label>Topic</label>
+<input id="noteTopic" required placeholder="Enter topic">
+
+<label>Learning Notes</label>
+<textarea id="noteContent" required placeholder="Write your lesson notes here..."></textarea>
+
+<button class="primary">Save Notes</button>
+
+</form>
+
+<h3>Existing Notes</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Subject</th>
+<th>Grade</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="notesTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- QUESTIONS -->
+
+<section id="questions" class="section card">
+
+<h2>Create Examination Questions</h2>
+
+<form id="questionForm">
+
+<label>Subject</label>
+<select id="qSubject" required>
+<option value="">Select Subject</option>
+<option>Mathematics</option>
+<option>Science</option>
+<option>Social Studies</option>
+<option>Computing</option>
+<option>English Language</option>
+</select>
+
+<label>Grade</label>
+<select id="qGrade" required>
+<option value="">Select Grade</option>
+<option>Basic 7</option>
+<option>Basic 8</option>
+<option>Basic 9</option>
+</select>
+
+<label>Topic</label>
+<input id="qTopic" required placeholder="Enter topic">
+
+<label>Question Type</label>
+<select id="qType">
+<option value="objective">Objective</option>
+<option value="theory">Theory</option>
+</select>
+
+<label>Question</label>
+<textarea id="qText" required placeholder="Enter your question"></textarea>
+
+<label>Options (one option per line)</label>
+<textarea id="qOptions" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea>
+
+<label>Correct Answer</label>
+<input id="qAnswer" placeholder="Enter correct answer">
+
+<label>Explanation</label>
+<textarea id="qExplanation" placeholder="Explain the correct answer"></textarea>
+
+<button class="primary">Save Question</button>
+
+</form>
+
+<h3>Existing Questions</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Subject</th>
+<th>Grade</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="questionsTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- ACTIVITY -->
+
+<section id="activity" class="section card">
+
+<h2>Administrator Activity Logs</h2>
+
+<button class="primary" onclick="loadActivity()">Refresh Logs</button>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Details</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody id="activityTable"></tbody>
+</table>
+</div>
+
+</section>
+
+</main>
+
+<script>
+
+const API = "http://localhost:3000/api";
+
+let token = sessionStorage.getItem("adminToken");
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
+}
+
+function message(id,text,color="green"){
+    const el=document.getElementById(id);
+    el.textContent=text;
+    el.style.color=color;
+}
+
+function showDashboard(){
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
+    refreshAll();
+}
+
+function logout(){
+    sessionStorage.removeItem("adminToken");
+    token=null;
+    location.reload();
+}
+
+async function api(path,options={}){
+    const response=await fetch(API+path,{
+        ...options,
+        headers:{
+            "Content-Type":"application/json",
+            "Authorization":"Bearer "+token,
+            ...options.headers
+        }
+    });
+
+    const data=await response.json();
+
+    if(response.status===401){
+        logout();
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    if(!response.ok){
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+// LOGIN
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+
+    message("loginMessage","Checking credentials...","blue");
+
+    try{
+        const response=await fetch(API+"/admin/login",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                username:document.getElementById("username").value,
+                password:document.getElementById("password").value
+            })
+        });
+
+        const data=await response.json();
+
+        if(!response.ok) throw new Error(data.message);
+
+        sessionStorage.setItem("adminToken",data.token);
+        token=data.token;
+
+        showDashboard();
+
+    }catch(error){
+        message("loginMessage",error.message,"red");
+    }
+});
+
+// TABS
+
+function showTab(id,button){
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+
+    document.getElementById(id).classList.add("active");
+    button.classList.add("active");
+
+    if(id==="notes") loadNotes();
+    if(id==="questions") loadQuestions();
+    if(id==="activity") loadActivity();
+}
+
+// DASHBOARD
+
+async function loadDashboard(){
+    const data=await api("/admin/dashboard");
+
+    document.getElementById("totalNotes").textContent=data.statistics.totalNotes;
+    document.getElementById("totalQuestions").textContent=data.statistics.totalQuestions;
+    document.getElementById("publishedNotes").textContent=data.statistics.publishedNotes;
+    document.getElementById("publishedQuestions").textContent=data.statistics.publishedQuestions;
+}
+
+// NOTES
+
+document.getElementById("noteForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+
+    try{
+        const data=await api("/admin/notes",{
+            method:"POST",
+            body:JSON.stringify({
+                subject:noteSubject.value,
+                grade:noteGrade.value,
+                topic:noteTopic.value,
+                content:noteContent.value
+            })
+        });
+
+        alert(data.message);
+        e.target.reset();
+
+        await loadNotes();
+        await loadDashboard();
+
+    }catch(error){
+        alert(error.message);
+    }
+});
+
+async function loadNotes(){
+    try{
+        const data=await api("/admin/notes");
+
+        notesTable.innerHTML=data.notes.map(n=>`
+        <tr>
+        <td>${escapeHTML(n.topic)}</td>
+        <td>${escapeHTML(n.subject)}</td>
+        <td>${escapeHTML(n.grade)}</td>
+        <td>${n.published ? "Published":"Draft"}</td>
+        <td>${n.published ? "—":`<button class="primary" onclick="publishNote(${Number(n.id)})">Publish</button>`}</td>
+        </tr>
+        `).join("");
+
+    }catch(error){alert(error.message);}
+}
+
+async function publishNote(id){
+    try{
+        const data=await api(`/admin/notes/${id}/publish`,{method:"PATCH"});
+        alert(data.message);
+        await loadNotes();
+        await loadDashboard();
+    }catch(error){alert(error.message);}
+}
+
+// QUESTIONS
+
+document.getElementById("questionForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+
+    try{
+        const options=qOptions.value.split("\n").map(x=>x.trim()).filter(Boolean);
+
+        const data=await api("/admin/questions",{
+            method:"POST",
+            body:JSON.stringify({
+                subject:qSubject.value,
+                grade:qGrade.value,
+                topic:qTopic.value,
+                question_type:qType.value,
+                question_text:qText.value,
+                options,
+                correct_answer:qAnswer.value,
+                explanation:qExplanation.value
+            })
+        });
+
+        alert(data.message);
+        e.target.reset();
+
+        await loadQuestions();
+        await loadDashboard();
+
+    }catch(error){alert(error.message);}
+});
+
+async function loadQuestions(){
+    try{
+        const data=await api("/admin/questions");
+
+        questionsTable.innerHTML=data.questions.map(q=>`
+        <tr>
+        <td>${escapeHTML(q.question_text)}</td>
+        <td>${escapeHTML(q.subject)}</td>
+        <td>${escapeHTML(q.grade)}</td>
+        <td>${q.published ? "Published":"Draft"}</td>
+        <td>${q.published ? "—":`<button class="primary" onclick="publishQuestion(${Number(q.id)})">Publish</button>`}</td>
+        </tr>
+        `).join("");
+
+    }catch(error){alert(error.message);}
+}
+
+async function publishQuestion(id){
+    try{
+        const data=await api(`/admin/questions/${id}/publish`,{method:"PATCH"});
+        alert(data.message);
+        await loadQuestions();
+        await loadDashboard();
+    }catch(error){alert(error.message);}
+}
+
+// ACTIVITY
+
+async function loadActivity(){
+    try{
+        const data=await api("/admin/activity");
+
+        activityTable.innerHTML=data.activities.map(a=>`
+        <tr>
+        <td>${escapeHTML(a.action)}</td>
+        <td>${escapeHTML(a.details)}</td>
+        <td>${escapeHTML(a.created_at)}</td>
+        </tr>
+        `).join("");
+
+    }catch(error){alert(error.message);}
+}
+
+// REFRESH
+
+async function refreshAll(){
+    try{
+        await loadDashboard();
+        await loadNotes();
+        await loadQuestions();
+    }catch(error){
+        console.error(error);
+    }
+}
+
+// VERIFY SAVED SESSION
+
+async function checkSession(){
+    if(!token)return;
+
+    try{
+        await api("/admin/me");
+        showDashboard();
+    }catch(error){
+        sessionStorage.removeItem("adminToken");
+        token=null;
+    }
+}
+
+checkSession();
+
+</script>
+
+</body>
+</html>

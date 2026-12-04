@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEARNING WITH JOSEPH | Ghana Student Learning Portal</title>
+  <link rel="stylesheet" href="/tailwind.generated.css" />
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 50%, #ecfdf5 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+    .pop-hover {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .pop-hover:hover {
+      transform: translateY(-3px);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-area { box-shadow: none !important; border: 1px solid #ddd !important; }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- GLOBAL NOTIFICATION TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- TOP SUPPORT & DAILY MOTIVATION BAR -->
+  <div class="bg-gradient-to-r from-indigo-700 via-blue-600 to-emerald-600 text-white text-xs sm:text-sm py-2.5 px-4 shadow-md no-print">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-center md:text-left">
+        <span class="bg-amber-400 text-slate-900 font-extrabold px-2.5 py-0.5 rounded-full text-[11px] uppercase tracking-wider shrink-0">
+          <i class="fa-solid fa-sun mr-1"></i>24h Daily Quote
+        </span>
+        <span id="daily-quote-text" class="font-medium italic">Loading daily motivation...</span>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="tel:0557891598" class="bg-white/15 hover:bg-white/25 transition px-3 py-1 rounded-full font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-headset text-amber-300"></i>
+          <span>Need Help? Call / WhatsApp: <span class="underline text-amber-200">0557891598</span></span>
+        </a>
+        <button onclick="openAdminPortal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1 rounded-full shadow transition flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Admin Portal</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION HEADER -->
+  <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="if(currentUser) switchTab('curriculum')">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-emerald-500 text-white flex items-center justify-center text-xl font-black shadow-lg">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="brand-font font-extrabold text-lg sm:text-xl bg-gradient-to-r from-blue-700 to-emerald-600 bg-clip-text text-transparent">LEARNING WITH JOSEPH</span>
+            <span class="text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full">Basic 6 – JHS 3</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">NaCCA Curriculum • AI Math Marker • Past Questions</p>
+        </div>
+      </div>
+
+      <!-- Student Status Pill (Visible when logged in) -->
+      <div id="student-header-bar" class="hidden flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-2xl">
+          <i class="fa-solid fa-coins text-amber-500"></i>
+          <span class="text-xs font-bold text-slate-600">Points:</span>
+          <span id="header-points" class="font-extrabold text-amber-700 text-sm">0</span>
+        </div>
+        <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-2xl">
+          <i class="fa-solid fa-user-graduate text-indigo-600"></i>
+          <span id="header-username" class="font-bold text-indigo-900 text-xs sm:text-sm">Student</span>
+          <span id="header-grade" class="text-[11px] bg-indigo-600 text-white px-2 py-0.5 rounded-full font-bold">Basic 6</span>
+        </div>
+        <button onclick="logoutStudent()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs px-3 py-2 rounded-xl transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (Only visible when logged in) -->
+    <nav id="main-nav" class="hidden border-t border-slate-100 bg-slate-50/80 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 min-w-max">
+        <button data-tab="curriculum" onclick="switchTab('curriculum')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition bg-blue-600 text-white shadow">
+          <i class="fa-solid fa-book-open"></i> GES Subjects & Topics
+        </button>
+        <button data-tab="topic-notes" onclick="switchTab('topic-notes')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-book text-emerald-600"></i> Topic Notes
+        </button>
+        <button data-tab="past-2026" onclick="switchTab('past-2026')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-file-circle-question text-emerald-600"></i> Past Questions (2020–2026)
+        </button>
+        <button data-tab="past-2025-empty" onclick="switchTab('past-2025-empty')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-folder-open text-purple-600"></i> 2020–2025 Archive (Admin Feed)
+        </button>
+        <button data-tab="buy-mock" onclick="switchTab('buy-mock')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-cart-shopping text-amber-600"></i> BUY MOCK QUESTIONS
+        </button>
+        <button data-tab="math-ai" onclick="switchTab('math-ai')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-camera text-rose-600"></i> AI Math Photo Marker
+        </button>
+        <button data-tab="english-lab" onclick="switchTab('english-lab')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-volume-high text-sky-600"></i> English Spelling & Audio
+        </button>
+        <button data-tab="ai-bank" onclick="switchTab('ai-bank')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-robot text-indigo-600"></i> 30+ AI Objectives Bank
+        </button>
+        <button data-tab="leaderboard" onclick="switchTab('leaderboard')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-trophy text-amber-500"></i> Weekly Star & Badges
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 1. MANDATORY STUDENT AUTH GATE (NO GUEST MODE ALLOWED)                -->
+  <!-- ===================================================================== -->
+  <section id="auth-gate" class="max-w-5xl mx-auto px-4 py-8 sm:py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <!-- Left Colorful Welcome & Weekly Star Preview -->
+      <div class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 text-white p-6 sm:p-8 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+        <div class="relative z-10">
+          <span class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-1 rounded-full mb-4">
+            <i class="fa-solid fa-lock"></i> Student Account Required • No Guest Access
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
+            Master Every GES Subject & Ace Your Exams!
+          </h1>
+          <p class="text-blue-100 text-sm sm:text-base mb-6">
+            Built for Ghanaian learners in <strong>Basic 6, JHS 1 (Grade 7), JHS 2 (Grade 8), and JHS 3 (Grade 9)</strong> across Mathematics, Integrated Science, Social Studies, Computing, and English Language.
+          </p>
+
+          <!-- Best Performing Student of the Week Highlight -->
+          <div class="bg-white/15 backdrop-blur border border-white/25 rounded-2xl p-4 mb-6">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                <i class="fa-solid fa-crown mr-1"></i> Best Performing Student of the Week
+              </span>
+              <span class="text-[11px] bg-emerald-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-full">Live Leaderboard</span>
+            </div>
+            <div class="flex items-center gap-3 mt-2">
+              <div class="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-lg shadow">
+                <i class="fa-solid fa-award"></i>
+              </div>
+              <div>
+                <p id="auth-weekly-star-name" class="font-extrabold text-base sm:text-lg text-white">Loading Top Scholar...</p>
+                <p id="auth-weekly-star-pts" class="text-xs text-amber-200 font-semibold">0 Points Earned This Week</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/10 rounded-2xl p-3">
+            <i class="fa-solid fa-list-check text-amber-300 text-base mb-1"></i>
+            <p class="font-bold">20 Questions / Topic</p>
+            <p class="text-blue-200 text-[11px]">15 Objectives + 5 Theory</p>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-3">
+            <i class="fa-solid fa-camera text-emerald-300 text-base mb-1"></i>
+            <p class="font-bold">AI Math Photo Marker</p>
+            <p class="text-blue-200 text-[11px]">Snap book workings for grading</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login / Register Form with Saved Username Recommendation -->
+      <div class="lg:col-span-6 glass-card rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xl">
+        <div class="flex gap-2 p-1 bg-slate-100 rounded-2xl mb-6">
+          <button id="tab-login-btn" onclick="toggleAuthMode('login')" class="flex-1 py-2.5 rounded-xl font-extrabold text-sm bg-white text-blue-700 shadow transition">
+            Student Login
+          </button>
+          <button id="tab-register-btn" onclick="toggleAuthMode('register')" class="flex-1 py-2.5 rounded-xl font-extrabold text-sm text-slate-600 hover:text-slate-900 transition">
+            Create Student Account
+          </button>
+        </div>
+
+        <!-- Saved Username Recommendation Box -->
+        <div id="saved-credentials-box" class="hidden mb-5 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-key text-emerald-600"></i> Saved Usernames (Click to Fill Username)
+            </span>
+          </div>
+          <div id="saved-accounts-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Student Full Name or Username</label>
+            <input type="text" id="login-username" required placeholder="e.g. Kwame Mensah" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Your Password</label>
+            <div class="relative">
+              <input type="password" id="login-password" required placeholder="Enter your password" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm font-medium pr-12" />
+              <button type="button" onclick="togglePassVis('login-password')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+            <input type="checkbox" id="login-remember" checked class="rounded text-blue-600 w-4 h-4" />
+            Remember my username on this device (never save my password)
+          </label>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-sm shadow-lg transition">
+            <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Log In to My Learning Dashboard
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="student-register-form" onsubmit="handleStudentRegister(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Student Full Name</label>
+            <input type="text" id="reg-username" required placeholder="e.g. Abena Osei" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Select Your Class / Grade</label>
+            <select id="reg-grade" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-bold bg-white">
+              <option value="Basic 6">Basic 6 (Primary 6)</option>
+              <option value="Grade 7">Grade 7 (JHS 1)</option>
+              <option value="Grade 8">Grade 8 (JHS 2)</option>
+              <option value="Grade 9">Grade 9 (JHS 3 / BECE Candidate)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Create Your Own Password</label>
+            <div class="relative">
+              <input type="password" id="reg-password" required minlength="8" placeholder="Use at least 8 characters" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-medium pr-12" />
+              <button type="button" onclick="togglePassVis('reg-password')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-700">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
+            <input type="checkbox" id="reg-remember" checked class="rounded text-emerald-600 w-4 h-4" />
+            Remember my username on this device (never save my password)
+          </label>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg transition">
+            <i class="fa-solid fa-user-plus mr-1.5"></i> Create Account & Start 5-Question Computing Starter
+          </button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Need registration assistance?</span>
+          <a href="tel:0557891598" class="font-extrabold text-blue-600 hover:underline">
+            <i class="fa-solid fa-phone mr-1"></i>0557891598
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MANDATORY 5-QUESTION COMPUTING STARTER QUIZ MODAL (ON NEW LOGIN)   -->
+  <!-- ===================================================================== -->
+  <div id="starter-quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-400 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <span class="bg-indigo-100 text-indigo-800 font-extrabold text-xs px-3 py-1 rounded-full">
+          <i class="fa-solid fa-laptop-code mr-1"></i> Mandatory Computing Starter Quiz
+        </span>
+        <span class="text-xs font-bold text-amber-600">+25 Starter Points</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">Welcome! Complete Your 5 Computing Starter Questions</h2>
+      <p class="text-xs sm:text-sm text-slate-600 mb-5">Answer these 5 quick ICT questions to unlock your full LEARNING WITH JOSEPH workspace and earn your first badge.</p>
+      <div id="starter-questions-container" class="space-y-4 max-h-[55vh] overflow-y-auto pr-1"></div>
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <p id="starter-quiz-feedback" class="text-xs font-bold text-rose-600"></p>
+        <button onclick="submitStarterQuiz()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-extrabold text-sm shadow-lg">
+          Submit Starter Quiz & Enter <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN STUDENT LEARNING PORTAL (PROTECTED)                           -->
+  <!-- ===================================================================== -->
+  <main id="student-portal" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-8">
+
+    <!-- WEEKLY TOP PERFORMER & BADGES BANNER -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 no-print">
+      <div class="lg:col-span-2 rounded-3xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 p-5 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-white/90 text-amber-600 flex items-center justify-center text-2xl shadow shrink-0">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider bg-slate-950 text-amber-300 px-2.5 py-0.5 rounded-full">
+              Best Performing Student of the Week
+            </span>
+            <h3 id="banner-top-student" class="text-xl sm:text-2xl font-black text-white drop-shadow mt-1">Loading...</h3>
+            <p id="banner-top-points" class="text-xs sm:text-sm font-bold text-slate-900">0 Total Points • Active GES Scholar</p>
+          </div>
+        </div>
+        <button onclick="switchTab('leaderboard')" class="bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-2xl shadow shrink-0">
+          View Rankings & My Badges
+        </button>
+      </div>
+
+      <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-md flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">Your Earned Badges</span>
+          <span id="badge-count-pill" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">0 Badges</span>
+        </div>
+        <div id="mini-badges-row" class="flex flex-wrap gap-1.5 my-2"></div>
+        <p class="text-[11px] text-slate-500">Complete topics once to earn points & unlock badges!</p>
+      </div>
+    </div>
+
+    <!-- TAB A: GES CURRICULUM SUBJECTS & TOPICS (BASIC 6 TO JHS 3) -->
+    <section id="tab-curriculum" class="tab-panel space-y-6">
+      <!-- Grade & Subject Selector Bar -->
+      <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-md no-print">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">GES / NaCCA Curriculum Explorer</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Select your class and one of the 5 core subjects. Every topic includes <strong>15 Objective + 5 Theory Questions (20 total)</strong>.</p>
+          </div>
+          <!-- Grade Switcher -->
+          <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+            <button onclick="selectGrade('Basic 6')" data-grade-btn="Basic 6" class="grade-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition">Basic 6</button>
+            <button onclick="selectGrade('Grade 7')" data-grade-btn="Grade 7" class="grade-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition">Grade 7 (JHS 1)</button>
+            <button onclick="selectGrade('Grade 8')" data-grade-btn="Grade 8" class="grade-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition">Grade 8 (JHS 2)</button>
+            <button onclick="selectGrade('Grade 9')" data-grade-btn="Grade 9" class="grade-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition">Grade 9 (JHS 3)</button>
+          </div>
+        </div>
+
+        <!-- 5 Subjects Pill Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <button onclick="selectSubject('Mathematics')" data-subj-btn="Mathematics" class="subj-btn p-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-calculator text-blue-600"></i> Mathematics
+          </button>
+          <button onclick="selectSubject('Science')" data-subj-btn="Science" class="subj-btn p-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-flask text-emerald-600"></i> Integrated Science
+          </button>
+          <button onclick="selectSubject('Social Studies')" data-subj-btn="Social Studies" class="subj-btn p-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-earth-africa text-amber-600"></i> Social Studies
+          </button>
+          <button onclick="selectSubject('Computing')" data-subj-btn="Computing" class="subj-btn p-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-computer text-purple-600"></i> Computing (ICT)
+          </button>
+          <button onclick="selectSubject('English Language')" data-subj-btn="English Language" class="subj-btn p-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition col-span-2 sm:col-span-1">
+            <i class="fa-solid fa-spell-check text-rose-600"></i> English Language
+          </button>
+        </div>
+      </div>
+
+      <!-- Topics Grid & Active Topic Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Topic List -->
+        <div class="lg:col-span-5 space-y-3 no-print">
+          <div class="flex items-center justify-between px-1">
+            <h3 id="topics-list-heading" class="font-extrabold text-slate-800 text-base">Topics</h3>
+            <span id="topics-count-badge" class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">0 Topics</span>
+          </div>
+          <div id="topics-list-container" class="space-y-3 max-h-[75vh] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Right Topic Study Notes + 20 Questions (15 Objectives + 5 Theory) -->
+        <div class="lg:col-span-7">
+          <div id="topic-workspace" class="glass-card rounded-3xl border border-slate-200 p-6 shadow-lg print-area">
+            <div class="text-center py-12 text-slate-400">
+              <i class="fa-solid fa-hand-pointer text-4xl mb-3 text-blue-400"></i>
+              <p class="font-bold text-slate-600">Select any topic on the left to load study notes and 20 practice questions!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TOPIC NOTES: all curriculum topics are listed; notes appear only after admin publication -->
+    <section id="tab-topic-notes" class="hidden tab-panel space-y-6">
+      <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-md">
+        <div class="mb-5">
+          <span class="text-xs font-extrabold uppercase bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Admin-published learning notes</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Topic Notes</h2>
+          <p class="text-sm text-slate-500 mt-1">Every curriculum topic is listed below. Notes will appear here when the administrator publishes them.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Class / Grade</label>
+            <select id="notes-grade-filter" onchange="renderTopicNotes()" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+              <option value="Basic 6">Basic 6</option><option value="Grade 7">Grade 7 (JHS 1)</option>
+              <option value="Grade 8">Grade 8 (JHS 2)</option><option value="Grade 9">Grade 9 (JHS 3)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Subject</label>
+            <select id="notes-subject-filter" onchange="renderTopicNotes()" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+              <option>Mathematics</option><option>Science</option><option>Social Studies</option><option>Computing</option><option>English Language</option>
+            </select>
+          </div>
+        </div>
+        <div id="topic-notes-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB B: PAST QUESTIONS (2020 - 2026) UPLOADED BY ADMIN -->
+    <section id="tab-past-2026" class="hidden tab-panel space-y-6">
+      <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Official Admin Uploads</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Past Questions (2020 – 2026)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Timed questions, topic notes, answers, and PDFs uploaded by the administrator.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="filter-pq-subject" onchange="renderPastQuestions2026()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">All 5 Subjects</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Science">Science</option>
+              <option value="Social Studies">Social Studies</option>
+              <option value="Computing">Computing</option>
+              <option value="English Language">English Language</option>
+            </select>
+            <select id="filter-pq-year" onchange="renderPastQuestions2026()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">All Years (2020–2026)</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+              <option value="2020">2020</option>
+            </select>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 no-print">
+              <i class="fa-solid fa-print mr-1"></i>Print / Export
+            </button>
+          </div>
+        </div>
+        <div id="past-questions-2026-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB C: DEDICATED 2020–2025 EMPTY PAGE (POPULATED ONLY BY ADMIN) -->
+    <section id="tab-past-2025-empty" class="hidden tab-panel space-y-6">
+      <div class="glass-card rounded-3xl border-2 border-purple-200 p-6 sm:p-8 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider bg-purple-100 text-purple-800 px-3 py-1 rounded-full">Admin-Controlled Vault</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Past Questions (2020 – 2025) Archive</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Covering Mathematics, Science, Social Studies, English Language, and Computing (2020–2025).</p>
+          </div>
+          <select id="filter-empty-archive-subj" onchange="renderEmptyArchive2025()" class="px-4 py-2.5 rounded-2xl border border-purple-300 text-xs font-bold bg-white">
+            <option value="ALL">All 5 Subjects</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science">Science</option>
+            <option value="Social Studies">Social Studies</option>
+            <option value="English Language">English Language</option>
+            <option value="Computing">Computing</option>
+          </select>
+        </div>
+        <div id="empty-archive-2025-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB D: BUY MOCK QUESTIONS PAGE -->
+    <section id="tab-buy-mock" class="hidden tab-panel">
+      <div class="max-w-3xl mx-auto rounded-3xl bg-gradient-to-br from-amber-50 via-white to-orange-50 border-4 border-amber-400 p-8 sm:p-12 text-center shadow-2xl">
+        <div class="w-20 h-20 rounded-3xl bg-amber-400 text-slate-950 flex items-center justify-center text-4xl mx-auto mb-5 shadow-lg">
+          <i class="fa-solid fa-file-signature"></i>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-4">
+          BUY MOCK QUESTIONS
+        </h1>
+        <div class="inline-block bg-rose-600 text-white font-extrabold text-base sm:text-xl px-6 py-3 rounded-2xl shadow-md mb-6">
+          Mock question will be available on 15th December 2026
+        </div>
+        <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-8">
+          Official GES-standard BECE & Primary 6 Mock Examination papers with full marking schemes for Mathematics, Integrated Science, Social Studies, Computing, and English Language will unlock right here on <strong>15th December 2026</strong>.
+        </p>
+        <div class="bg-white rounded-2xl border border-amber-200 p-5 max-w-md mx-auto">
+          <p class="text-xs font-bold text-slate-500 uppercase mb-1">For Early Inquiries & Assistance</p>
+          <a href="tel:0557891598" class="text-xl font-black text-blue-700 hover:underline flex items-center justify-center gap-2">
+            <i class="fa-solid fa-phone-volume text-emerald-600"></i> 0557891598
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB E: AI VISION MATH PHOTO SOLVER & MARKER -->
+    <section id="tab-math-ai" class="hidden tab-panel space-y-6">
+      <div class="glass-card rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-rose-100 text-rose-700 px-3 py-1 rounded-full">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI Vision Book Marker
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Snap Your Math Book Solving for AI Marking</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Upload a clear photo of your math work for analysis. A successful AI marking earns points once per day.</p>
+          </div>
+          <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl">+15 Points for one successful photo marking per day</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Left Camera / Upload Box -->
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Math Question You Solved (Optional helper)</label>
+              <input type="text" id="math-photo-question" placeholder="e.g. Solve 2x + 3 = 11 or Find area of circle r = 7cm" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-medium" />
+              <p class="mt-2 text-xs text-slate-500">When AI marking is enabled, your question and photo are sent to Google Gemini. Ask a parent or guardian before submitting. Photos are not stored by this site.</p>
+            </div>
+
+            <div class="border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-3xl p-6 text-center">
+              <input type="file" id="math-photo-input" accept="image/*" capture="environment" onchange="handleMathPhotoUpload(event)" class="hidden" />
+              <div id="math-photo-preview-wrap" class="hidden mb-4">
+                <img id="math-photo-preview" alt="Student Math Solving" class="max-h-64 mx-auto rounded-2xl shadow-md border border-slate-200" />
+              </div>
+              <div id="math-photo-placeholder" class="py-4">
+                <i class="fa-solid fa-camera-retro text-4xl text-blue-600 mb-2"></i>
+                <p class="font-bold text-slate-700 text-sm">Take a Picture of Your Exercise Book</p>
+                <p class="text-xs text-slate-500 mt-1">Works with phone camera or image upload</p>
+              </div>
+              <button type="button" onclick="document.getElementById('math-photo-input').click()" class="mt-2 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow">
+                <i class="fa-solid fa-camera mr-1.5"></i> Capture / Choose Photo
+              </button>
+            </div>
+
+            <button onclick="gradeMathPhotoWithAI()" id="grade-math-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg transition">
+              <i class="fa-solid fa-check-double mr-1.5"></i> Mark My Solving with AI
+            </button>
+          </div>
+
+          <!-- Right AI Grading Result -->
+          <div class="bg-slate-900 text-slate-100 rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                  <i class="fa-solid fa-robot mr-1"></i> AI Examiner Feedback
+                </span>
+                <span id="math-ai-status" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">Ready</span>
+              </div>
+              <div id="math-ai-result" class="text-sm text-slate-300 space-y-3 leading-relaxed">
+                <p>Upload or snap a picture of your handwritten math workings on the left, then click <strong>"Mark My Solving with AI"</strong>.</p>
+                <p class="text-xs text-slate-400">Tip: Ensure good lighting so every step from line 1 to your final answer is clearly visible.</p>
+              </div>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+              <span>Offline-resilient fallback enabled</span>
+              <span>GES Marking Scheme Standard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB F: ENGLISH SPELLING QUIZ & VOICE AUDIO READING STUDIO -->
+    <section id="tab-english-lab" class="hidden tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Interactive Spelling Bee Quiz for All Grades -->
+        <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-lg">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-extrabold bg-rose-100 text-rose-700 px-3 py-1 rounded-full">
+              <i class="fa-solid fa-spell-check mr-1"></i> GES Spelling Quiz (All Grades)
+            </span>
+            <select id="spelling-grade-select" onchange="loadSpellingWord()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="Basic 6">Basic 6</option>
+              <option value="Grade 7">Grade 7 (JHS 1)</option>
+              <option value="Grade 8">Grade 8 (JHS 2)</option>
+              <option value="Grade 9">Grade 9 (JHS 3)</option>
+            </select>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900 mb-2">Listen & Spell the Word</h3>
+          <p class="text-xs text-slate-500 mb-4">Click the speaker button to hear the pronunciation and definition, then type the correct spelling.</p>
+
+          <div class="bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 rounded-2xl p-5 text-center mb-4">
+            <button onclick="speakCurrentSpellingWord()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition">
+              <i class="fa-solid fa-volume-high mr-2"></i> Pronounce Word
+            </button>
+            <p id="spelling-hint-text" class="text-xs font-semibold text-slate-600 mt-3 italic">Hint: Click Pronounce Word to listen...</p>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="spelling-user-input" placeholder="Type spelling here..." class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold uppercase tracking-wider" />
+            <button onclick="checkSpellingAnswer()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
+              Check
+            </button>
+          </div>
+          <div id="spelling-feedback" class="mt-3 text-xs font-bold"></div>
+          <div class="mt-4 flex justify-between items-center text-xs text-slate-500">
+            <span id="spelling-progress">Word 1 of 10</span>
+            <button onclick="nextSpellingWord()" class="text-blue-600 font-extrabold hover:underline">Next Word →</button>
+          </div>
+        </div>
+
+        <!-- Voice Audio Reading Studio -->
+        <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-extrabold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">
+                <i class="fa-solid fa-headphones mr-1"></i> Voice Audio Reading Studio
+              </span>
+              <select id="reading-passage-select" onchange="loadReadingPassage()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="0">Basic 6: The Volta River & Clean Water</option>
+                <option value="1">Grade 7: Digital Citizenship in Ghana</option>
+                <option value="2">Grade 8: Independence & National Unity</option>
+                <option value="3">Grade 9: Climate Change & Agriculture</option>
+              </select>
+            </div>
+            <h3 id="reading-title" class="text-lg font-extrabold text-slate-900 mb-2">The Volta River & Clean Water</h3>
+            <div id="reading-passage-body" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 text-sm text-slate-700 leading-relaxed max-h-56 overflow-y-auto"></div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Speed:</label>
+              <select id="reading-rate" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="0.8">0.8x (Slow & Clear)</option>
+                <option value="1" selected>1.0x (Normal)</option>
+                <option value="1.2">1.2x (Fast)</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="readPassageAloud()" class="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shadow">
+                <i class="fa-solid fa-play mr-1"></i> Listen to Passage
+              </button>
+              <button onclick="stopReadingAloud()" class="px-4 py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs">
+                <i class="fa-solid fa-stop mr-1"></i> Stop
+              </button>
+            </div>
+          </div>
+          <div id="reading-quiz-panel" class="hidden mt-4 p-4 rounded-2xl bg-sky-50 border border-sky-200">
+            <p id="reading-quiz-status" class="text-xs font-bold text-sky-900 mb-3"></p>
+            <div id="reading-quiz-questions" class="space-y-3"></div>
+            <button id="reading-quiz-submit" onclick="submitReadingQuiz()" class="mt-4 px-4 py-2.5 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs">
+              Check Understanding
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB G: 30+ AI-GENERATED OBJECTIVES QUESTIONS WITH ANSWERS (ALL SUBJECTS) -->
+    <section id="tab-ai-bank" class="hidden tab-panel space-y-6">
+      <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">35 Verified Questions + Answer Key</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">30+ AI-Generated Objectives Bank (All 5 Subjects)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Practice over 30 high-yield objective questions across Mathematics, Science, Social Studies, Computing, and English with instant answers.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="ai-bank-filter" onchange="renderAIBank()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">All 5 Subjects (35 Questions)</option>
+              <option value="Mathematics">Mathematics (7)</option>
+              <option value="Science">Science (7)</option>
+              <option value="Social Studies">Social Studies (7)</option>
+              <option value="Computing">Computing (7)</option>
+              <option value="English Language">English Language (7)</option>
+            </select>
+            <button onclick="toggleAllAIBankAnswers()" id="toggle-ai-answers-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+              <i class="fa-solid fa-eye mr-1"></i> Show All Answers
+            </button>
+          </div>
+        </div>
+        <div id="ai-bank-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB H: WEEKLY LEADERBOARD & STUDENT BADGES -->
+    <section id="tab-leaderboard" class="hidden tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card rounded-3xl border border-slate-200 p-6 shadow-lg">
+          <h2 class="text-xl font-extrabold text-slate-900 mb-1">
+            <i class="fa-solid fa-ranking-star text-amber-500 mr-2"></i>Weekly Student Points Leaderboard
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Top performer is crowned Best Student of the Week. Points cannot be farmed by repeating completed topics.</p>
+          <div id="leaderboard-table" class="space-y-2.5"></div>
+        </div>
+        <div class="lg:col-span-5 glass-card rounded-3xl border border-slate-200 p-6 shadow-lg">
+          <h2 class="text-xl font-extrabold text-slate-900 mb-1">
+            <i class="fa-solid fa-medal text-emerald-600 mr-2"></i>Achievement Badges Gallery
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Earn points across quizzes, spelling, and AI math photo solving to unlock every badge.</p>
+          <div id="full-badges-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. LAST SECTION OF THE SITE: STUDENT & PARENT REVIEWS WALL            -->
+    <!-- ===================================================================== -->
+    <section id="reviews-section" class="glass-card rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-lg no-print">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-extrabold uppercase bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Community Voices</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Share Your Thoughts & Reviews</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Tell us how LEARNING WITH JOSEPH is helping your studies! Need direct help? Call/WhatsApp <strong>0557891598</strong>.</p>
+        </div>
+      </div>
+
+      <form onsubmit="submitReview(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div class="md:col-span-3">
+          <select id="review-rating" class="w-full px-3 py-3 rounded-xl border border-slate-300 text-xs font-extrabold bg-white">
+            <option value="5">⭐⭐⭐⭐⭐ (5/5 Excellent)</option>
+            <option value="4">⭐⭐⭐⭐ (4/5 Very Good)</option>
+            <option value="3">⭐⭐⭐ (3/5 Good)</option>
+          </select>
+        </div>
+        <div class="md:col-span-7">
+          <input type="text" id="review-text" required maxlength="240" placeholder="Write your review or feedback here..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <button type="submit" class="w-full h-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow">
+            Post Review
+          </button>
+        </div>
+      </form>
+
+      <div id="reviews-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 5. ADMIN PORTAL MODAL (ALWAYS ACCESSIBLE ANYTIME)                     -->
+  <!-- ===================================================================== -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-5xl w-full p-6 sm:p-8 shadow-2xl border-2 border-amber-400 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-slate-900">Admin Control Center</h2>
+            <p class="text-xs text-slate-500">Post Timed Past Questions (2020–2026), Notes, PDFs & Monitor Live Student Activity</p>
+          </div>
+        </div>
+        <button onclick="closeAdminPortal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- ADMIN LOGIN VIEW -->
+      <div id="admin-login-view" class="max-w-md mx-auto py-4">
+<form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Admin Username</label>
+            <input type="text" id="admin-user-input" required placeholder="Enter your admin username" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Admin Password</label>
+            <input type="password" id="admin-pass-input" required placeholder="Enter your private admin password" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-sm shadow-lg">
+            Unlock Admin Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- ADMIN AUTHENTICATED WORKSPACE -->
+      <div id="admin-dashboard-view" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Post Past Questions / Notes / PDFs with Expiration Timer -->
+          <div class="lg:col-span-6 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <h3 class="font-extrabold text-base text-slate-900 mb-3">
+              <i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1.5"></i>Publish Questions, Answers, Notes or PDF
+            </h3>
+            <form onsubmit="handleAdminPublish(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Target Section</label>
+                  <select id="admin-post-target" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="topic-notes">Topic Notes</option>
+                    <option value="2020-2026">Past Questions (2020–2026)</option>
+                    <option value="2020-2025-archive">2020–2025 Archive Page</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Year (2020–2026)</label>
+                  <select id="admin-post-year" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                    <option value="2021">2021</option>
+                    <option value="2020">2020</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Grade (for topic notes)</label>
+                <select id="admin-post-grade" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="Basic 6">Basic 6</option><option value="Grade 7">Grade 7</option>
+                  <option value="Grade 8">Grade 8</option><option value="Grade 9">Grade 9</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Subject</label>
+                  <select id="admin-post-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="Social Studies">Social Studies</option>
+                    <option value="Computing">Computing</option>
+                    <option value="English Language">English Language</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Feed Duration (Auto-Expire)</label>
+                  <select id="admin-post-duration" class="w-full px-3 py-2 rounded-xl border border-amber-400 text-xs font-extrabold bg-amber-50">
+                    <option value="6h">6 Hours</option>
+                    <option value="3d">3 Days</option>
+                    <option value="7d" selected>7 Days</option>
+                    <option value="90d">90 Days</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Topic name / Post title</label>
+                <input type="text" id="admin-post-title" required placeholder="Select topic name or enter post title" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Questions or Topic Notes Content</label>
+                <textarea id="admin-post-content" required rows="3" placeholder="Type questions, instructions, or study notes here..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Answers / Marking Scheme</label>
+                <textarea id="admin-post-answers" rows="2" placeholder="Provide answers or solutions for students..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Optional PDF Attachment (max 5 MB)</label>
+                <input type="file" id="admin-post-pdf" accept=".pdf,application/pdf" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700" />
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow">
+                <i class="fa-solid fa-paper-plane mr-1"></i> Publish Post with Countdown Timer
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Live Student Activity Notifications & Active Admin Posts -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-slate-900 text-white rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-extrabold text-sm text-amber-400">
+                  <i class="fa-solid fa-bell mr-1.5"></i>Live Student Clicks & Moves Monitor
+                </h3>
+                <span id="admin-log-count" class="text-[11px] bg-emerald-500 text-slate-950 font-extrabold px-2 py-0.5 rounded-full">0 Events</span>
+              </div>
+              <div id="admin-activity-feed" class="space-y-2 max-h-56 overflow-y-auto text-xs pr-1"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <h3 class="font-extrabold text-sm text-slate-900 mb-2">Active Admin Posts (Manage / Delete)</h3>
+              <div id="admin-posts-manage-list" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-300 py-8 px-4 mt-12 border-t border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <p class="font-extrabold text-white text-sm">LEARNING WITH JOSEPH Ghana (Basic 6 – JHS 3)</p>
+        <p class="text-slate-400 mt-0.5">Aligned with Ghana Education Service (GES) / NaCCA Standards-Based Curriculum.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="tel:0557891598" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2 rounded-xl">
+          <i class="fa-solid fa-phone mr-1"></i> Help Desk: 0557891598
+        </a>
+        <button onclick="openAdminPortal()" class="text-amber-400 hover:underline font-bold">
+          Admin Login
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & COMPLETE GES CURRICULUM DATA           -->
+  <!-- ===================================================================== -->
+  <script>
+
+    async function backendApi(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...options.headers
+        }
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The server could not complete that request.");
+      return result;
+    }
+
+    window.cloudSaveDoc = (collectionName, documentId, data) => {
+      if (collectionName === "admin_posts") {
+        return backendApi("/api/admin/posts", { method: "POST", body: JSON.stringify(data) });
+      }
+      if (collectionName === "reviews") {
+        return backendApi("/api/reviews", { method: "POST", body: JSON.stringify(data) });
+      }
+      if (collectionName === "activity_logs") {
+        return backendApi("/api/activity", {
+          method: "POST",
+          body: JSON.stringify({ action: data.action })
+        });
+      }
+      return Promise.reject(new Error(`Unsupported server data collection: ${collectionName}`));
+    };
+
+    window.cloudDeleteDoc = (collectionName, documentId) => {
+      if (collectionName !== "admin_posts") {
+        return Promise.reject(new Error(`Unsupported server data collection: ${collectionName}`));
+      }
+      return backendApi(`/api/admin/posts/${encodeURIComponent(documentId)}`, { method: "DELETE" });
+    };
+  </script>
+
+  <script src="/curriculum-data.js"></script>
+  <script>
+    // =========================================================================
+    // SECURITY & HTML ESCAPING UTILITY (XSS PROTECTION)
+    // =========================================================================
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // DAILY 24-HOUR ROTATING MOTIVATIONAL QUOTES
+    // =========================================================================
+    const DAILY_QUOTES = [
+      "“Education is the most powerful weapon which you can use to change the world.” — Nelson Mandela",
+      "“Success is the sum of small efforts, repeated day in and day out.” — Robert Collier",
+      "“Arise Ghana youth for your country! Every solved equation brings you closer to excellence.”",
+      "“The secret of getting ahead is getting started. Complete your 20 topic questions today!”",
+      "“Brilliant minds are built through curiosity, discipline, and daily practice.”",
+      "“Your future is created by what you study today, not tomorrow.”",
+      "“Do not fear mistakes in Mathematics—every step you write teaches you mastery.”"
+    ];
+
+    function updateDailyQuote() {
+      const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % DAILY_QUOTES.length;
+      document.getElementById('daily-quote-text').textContent = DAILY_QUOTES[dayIndex];
+    }
+
+    // =========================================================================
+    // COMPLETE GES / NaCCA CURRICULUM TOPICS (BASIC 6, GRADE 7, 8, 9)
+    // =========================================================================
+    const GES_CURRICULUM = window.LearningCurriculum.GES_CURRICULUM;
+
+    // 35 AI-GENERATED OBJECTIVES BANK ACROSS ALL 5 SUBJECTS (30+ REQUIREMENT)
+    // =========================================================================
+    const AI_OBJECTIVES_BANK = [
+      // Mathematics (7)
+      { subj: "Mathematics", q: "Simplify: 3(2x − 4) + 5x", opts: ["11x − 12", "11x − 4", "6x − 7", "x − 12"], ans: 0 },
+      { subj: "Mathematics", q: "Find the LCM of 12 and 18.", opts: ["36", "6", "72", "24"], ans: 0 },
+      { subj: "Mathematics", q: "If 5 pens cost GH₵15.00, how much will 8 pens cost at the same rate?", opts: ["GH₵24.00", "GH₵20.00", "GH₵30.00", "GH₵18.00"], ans: 0 },
+      { subj: "Mathematics", q: "Calculate the simple interest on GH₵500 for 2 years at 10% per annum.", opts: ["GH₵100", "GH₵50", "GH₵550", "GH₵200"], ans: 0 },
+      { subj: "Mathematics", q: "What is the gradient of the line passing through (1, 2) and (3, 8)?", opts: ["3", "2", "6", "1/3"], ans: 0 },
+      { subj: "Mathematics", q: "Evaluate: √64 + 3²", opts: ["17", "14", "73", "11"], ans: 0 },
+      { subj: "Mathematics", q: "Find the median of: 4, 9, 2, 7, 5.", opts: ["5", "4", "7", "6"], ans: 0 },
+      // Science (7)
+      { subj: "Science", q: "Which gas makes up approximately 78% of the Earth's atmosphere?", opts: ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], ans: 0 },
+      { subj: "Science", q: "What is the chemical symbol for Iron?", opts: ["Fe", "Ir", "In", "I"], ans: 0 },
+      { subj: "Science", q: "Which instrument is used to measure electric current in a circuit?", opts: ["Ammeter", "Voltmeter", "Thermometer", "Barometer"], ans: 0 },
+      { subj: "Science", q: "Which part of a flower develops into a fruit after fertilization?", opts: ["Ovary", "Petal", "Sepal", "Anther"], ans: 0 },
+      { subj: "Science", q: "A substance with a pH value of 3 is classified as:", "opts": ["Acidic", "Alkaline", "Neutral", "A salt"], ans: 0 },
+      { subj: "Science", q: "Which disease is transmitted by the female Anopheles mosquito?", opts: ["Malaria", "Cholera", "Tuberculosis", "Measles"], ans: 0 },
+      { subj: "Science", q: "Energy stored in food and batteries is known as:", opts: ["Chemical energy", "Kinetic energy", "Sound energy", "Light energy"], ans: 0 },
+      // Social Studies (7)
+      { subj: "Social Studies", q: "Who designed the Ghana National Flag?", opts: ["Mrs. Theodosia Okoh", "Ephraim Amu", "Philip Gbeho", "Dr. Kwame Nkrumah"], ans: 0 },
+      { subj: "Social Studies", q: "Which river is the longest in Ghana and hosts the Akosombo Dam?", opts: ["River Volta", "River Pra", "River Ankobra", "River Densu"], ans: 0 },
+      { subj: "Social Studies", q: "The Arm of Government that makes laws in Ghana is the:", opts: ["Legislature (Parliament)", "Executive", "Judiciary", "Council of State"], ans: 0 },
+      { subj: "Social Studies", q: "Which mineral is Ghana's leading traditional export earner?", opts: ["Gold", "Bauxite", "Manganese", "Diamond"], ans: 0 },
+      { subj: "Social Studies", q: "The 1948 Christiansborg Crossroads shooting involved ex-servicemen led by:", opts: ["Sergeant Adjetey", "Yaa Asantewaa", "Nana Ofori Atta", "Ako Adjei"], ans: 0 },
+      { subj: "Social Studies", q: "What does ECOWAS stand for?", opts: ["Economic Community of West African States", "Eastern Council of West African Schools", "Economic Union of World States", "Energy Commission of West Africa"], ans: 0 },
+      { subj: "Social Studies", q: "Excessive cutting down of trees without replanting is termed:", opts: ["Deforestation", "Afforestation", "Irrigation", "Conservation"], ans: 0 },
+      // Computing (7)
+      { subj: "Computing", q: "Which shortcut key is used to copy selected text on Windows?", opts: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"], ans: 0 },
+      { subj: "Computing", q: "A global network connecting millions of computers worldwide is the:", opts: ["Internet", "Intranet", "LAN", "Bluetooth"], ans: 0 },
+      { subj: "Computing", q: "Which spreadsheet function calculates the total of cells A1 through A10?", opts: ["=SUM(A1:A10)", "=TOTAL(A1:A10)", "=ADD(A1-A10)", "=COUNT(A1:A10)"], ans: 0 },
+      { subj: "Computing", q: "Malicious software designed to damage or disrupt a computer system is:", opts: ["Malware / Virus", "Firmware", "Freeware", "Hardware"], ans: 0 },
+      { subj: "Computing", q: "Which device converts digital signals into hardcopy on paper?", opts: ["Printer", "Scanner", "Microphone", "Webcam"], ans: 0 },
+      { subj: "Computing", q: "In flowcharts, which shape represents a decision (Yes/No)?", opts: ["Diamond", "Oval", "Rectangle", "Parallelogram"], ans: 0 },
+      { subj: "Computing", q: "What does URL stand for?", opts: ["Uniform Resource Locator", "Universal Radio Link", "User Retrieval List", "Unified Register Line"], ans: 0 },
+      // English Language (7)
+      { subj: "English Language", q: "Choose the correct spelling:", opts: ["Accommodation", "Acommodation", "Accomodation", "Acomodation"], ans: 0 },
+      { subj: "English Language", q: "Identify the verb tense: 'By next week, we shall have finished our exams.'", opts: ["Future Perfect Tense", "Simple Past Tense", "Present Continuous Tense", "Past Perfect Tense"], ans: 0 },
+      { subj: "English Language", q: "Which word is an antonym of 'transparent'?", opts: ["Opaque", "Clear", "Bright", "Visible"], ans: 0 },
+      { subj: "English Language", q: "Select the passive voice form of: 'The teacher praised Mensah.'", opts: ["Mensah was praised by the teacher.", "Mensah is praised by the teacher.", "The teacher was praised by Mensah.", "Mensah has praised the teacher."], ans: 0 },
+      { subj: "English Language", q: "Which word is a collective noun?", opts: ["Congregation", "Teacher", "Happiness", "Accra"], ans: 0 },
+      { subj: "English Language", q: "Choose the correct preposition: 'She is proficient ____ Mathematics.'", opts: ["in", "at", "on", "with"], ans: 0 },
+      { subj: "English Language", q: "A story written about a person's life by someone else is a:", opts: ["Biography", "Autobiography", "Fable", "Poem"], ans: 0 }
+    ];
+
+    // =========================================================================
+    // ENGLISH SPELLING WORDS & VOICE READING PASSAGES
+    // =========================================================================
+
+
+    const READING_PASSAGES = [
+      {
+        title: "Basic 6: The Volta River & Clean Water",
+        text: "The Volta River is one of Ghana's greatest natural treasures. Flowing from the north to the Gulf of Guinea, it provides hydroelectric power at Akosombo, supports inland fishing, and supplies water for farming. Every Basic 6 pupil must help protect our rivers by avoiding littering and keeping plastics out of community drains."
+      },
+      {
+        title: "Grade 7: Digital Citizenship in Ghana",
+        text: "As computers and smartphones become part of daily school life in Ghana, practicing digital citizenship is essential. A responsible student creates strong passwords, verifies information before sharing it on social media, and treats classmates with respect online just as in the physical classroom."
+      },
+      {
+        title: "Grade 8: Independence & National Unity",
+        text: "On the sixth of March, nineteen fifty-seven, Ghana became the first sub-Saharan African nation to gain independence from colonial rule. Through courage, peaceful organization, and unity across diverse ethnic regions, our forebears laid the foundation for a proud and democratic republic."
+      },
+      {
+        title: "Grade 9: Climate Change & Sustainable Agriculture",
+        text: "Changing rainfall patterns and rising temperatures affect cocoa and food crop farmers across Ghana. By adopting climate-smart agriculture, planting shade trees, and conserving soil moisture, young scientists and farmers can safeguard food security and protect our environment for generations to come."
+      }
+    ];
+
+    // =========================================================================
+    // BADGES DEFINITIONS
+    // =========================================================================
+    const BADGES_CATALOG = [
+      { id: "starter", name: "ICT Starter Scholar", icon: "fa-laptop-code", color: "bg-indigo-100 text-indigo-700 border-indigo-300", reqPts: 10, desc: "Completed the 5-Question Computing Starter" },
+      { id: "bronze", name: "Rising GES Star", icon: "fa-star", color: "bg-amber-100 text-amber-700 border-amber-300", reqPts: 50, desc: "Earned 50+ learning points" },
+      { id: "math_snap", name: "AI Math Whiz", icon: "fa-camera", color: "bg-emerald-100 text-emerald-700 border-emerald-300", reqPts: 80, desc: "Earned 80+ points & solved book problems" },
+      { id: "champion", name: "BECE Honour Roll", icon: "fa-crown", color: "bg-purple-100 text-purple-700 border-purple-300", reqPts: 150, desc: "Earned 150+ points across GES topics" }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE (PERSISTED + CLOUD SYNCED)
+    // =========================================================================
+    const STORAGE_KEY = "ges_smartlearn_state_v1";
+    let state = {
+      adminPosts: [
+        {
+          id: "sample-2026-1",
+          target: "2020-2026",
+          year: "2025",
+          subject: "Mathematics",
+          title: "BECE 2025 Sample Mathematics Paper 1 & 2",
+          content: "1. Simplify 2(3x - 4) + 5x.\n2. Find the area of a circle of radius 7 cm (Take π = 22/7).\n3. Solve the inequality 3x - 2 < 10.",
+          answers: "1. 11x - 8\n2. 154 cm²\n3. x < 4",
+          pdfName: "",
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 90 * 24 * 60 * 60 * 1000
+        }
+      ],
+      activityLogs: [
+        { ts: Date.now() - 120000, actor: "System", action: "LEARNING WITH JOSEPH Portal initialized and ready for students." }
+      ],
+      reviews: [
+        { id: "r1", author: "Kwame Mensah (Grade 9)", rating: 5, text: "The 20 questions under every topic and AI Math photo marker helped me improve my algebra!", date: "Today" },
+        { id: "r2", author: "Abena Osei (Basic 6)", rating: 5, text: "I love the English spelling audio quiz and colorful subjects!", date: "Today" }
+      ],
+      leaderboard: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("Saved website data has an invalid format.");
+          }
+          delete parsed.students;
+          state = { ...state, ...parsed };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (error) {
+        console.error("Could not load or clean saved website data:", error);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        console.error("Could not save website data in this browser:", error);
+      }
+    }
+
+    loadState();
+
+    let currentUser = null;
+    let isAdminLoggedIn = false;
+    let activeGrade = "Basic 6";
+    let activeSubject = "Mathematics";
+    let activeTopicIndex = 0;
+    let currentStarterAttemptId = null;
+    let currentStarterQuestions = [];
+    let currentTopicAttemptId = null;
+    let topicLoadSequence = 0;
+    let currentSpellingIdx = 0;
+    let currentSpellingAttemptId = null;
+    let spellingLoadSequence = 0;
+    let currentReadingAttemptId = null;
+    let readingLoadSequence = 0;
+    let showAllAIBankAnswers = false;
+    let currentMathPhotoBase64 = null;
+    let currentMathPhotoMimeType = null;
+
+    // =========================================================================
+    // TOAST & ADMIN ACTIVITY NOTIFICATION ENGINE
+    // =========================================================================
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const colors = {
+        success: "bg-emerald-600 text-white border-emerald-400",
+        error: "bg-rose-600 text-white border-rose-400",
+        warning: "bg-amber-500 text-slate-950 border-amber-300",
+        info: "bg-indigo-700 text-white border-indigo-400"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center justify-between gap-2 transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHTML(msg)}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function logStudentActivity(actionDesc) {
+      const actor = currentUser ? `${currentUser.username} (${currentUser.grade})` : "Visitor";
+      const entry = {
+        ts: Date.now(),
+        actor,
+        action: actionDesc
+      };
+      state.activityLogs.unshift(entry);
+      if (state.activityLogs.length > 100) state.activityLogs.pop();
+      saveState();
+      renderAdminActivityFeed();
+      if (window.cloudSaveDoc) {
+        window.cloudSaveDoc("activity_logs", "log_" + entry.ts, entry).catch(error => {
+          console.error("Could not save activity log:", error);
+        });
+      }
+    }
+
+    // =========================================================================
+    // AUTHENTICATION & SAVED USERNAME RECOMMENDATIONS (NO GUEST MODE)
+    // =========================================================================
+    const REMEMBERED_USERNAMES_KEY = "lw_remembered_usernames_v1";
+
+    function getRememberedUsernames() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(REMEMBERED_USERNAMES_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter(name => typeof name === "string").slice(0, 5) : [];
+      } catch (error) {
+        console.error("Could not read remembered usernames:", error);
+        return [];
+      }
+    }
+
+    function rememberUsername(username, remember) {
+      try {
+        let names = getRememberedUsernames().filter(name => name.toLowerCase() !== username.toLowerCase());
+        if (remember) names.unshift(username);
+        localStorage.setItem(REMEMBERED_USERNAMES_KEY, JSON.stringify(names.slice(0, 5)));
+      } catch (error) {
+        console.error("Could not update remembered usernames:", error);
+        showToast("Your username could not be remembered on this device.", "warning");
+      }
+    }
+
+    function renderSavedUsernameRecommendations() {
+      const remembered = getRememberedUsernames();
+      const box = document.getElementById("saved-credentials-box");
+      const list = document.getElementById("saved-accounts-list");
+      if (!box || !list) return;
+      if (remembered.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      list.innerHTML = remembered.map(username => `
+        <button type="button" data-username="${escapeHTML(username)}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900 flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-user-check text-emerald-600"></i>
+          <span>${escapeHTML(username)}</span>
+        </button>
+      `).join("");
+      list.querySelectorAll("button[data-username]").forEach(button => {
+        button.addEventListener("click", () => window.applySavedCredential(button.dataset.username));
+      });
+    }
+
+    window.applySavedCredential = function(username) {
+      toggleAuthMode("login");
+      document.getElementById("login-username").value = username;
+      document.getElementById("login-password").value = "";
+      showToast("Username filled in. Enter your password to sign in.", "info");
+    };
+
+    window.toggleAuthMode = function(mode) {
+      const loginForm = document.getElementById("student-login-form");
+      const regForm = document.getElementById("student-register-form");
+      const loginBtn = document.getElementById("tab-login-btn");
+      const regBtn = document.getElementById("tab-register-btn");
+      if (mode === "login") {
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+        loginBtn.className = "flex-1 py-2.5 rounded-xl font-extrabold text-sm bg-white text-blue-700 shadow transition";
+        regBtn.className = "flex-1 py-2.5 rounded-xl font-extrabold text-sm text-slate-600 hover:text-slate-900 transition";
+      } else {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        regBtn.className = "flex-1 py-2.5 rounded-xl font-extrabold text-sm bg-white text-emerald-700 shadow transition";
+        loginBtn.className = "flex-1 py-2.5 rounded-xl font-extrabold text-sm text-slate-600 hover:text-slate-900 transition";
+      }
+    };
+
+    window.togglePassVis = function(inputId) {
+      const inp = document.getElementById(inputId);
+      inp.type = inp.type === "password" ? "text" : "password";
+    };
+
+    window.handleStudentRegister = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById("reg-username").value.trim();
+      const grade = document.getElementById("reg-grade").value;
+      const password = document.getElementById("reg-password").value;
+      const remember = document.getElementById("reg-remember").checked;
+
+      if (!username || !password) return;
+      if (password.length < 8) {
+        showToast("Choose a password with at least 8 characters.", "warning");
+        return;
+      }
+      try {
+        const result = await backendApi("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ username, password, grade })
+        });
+        rememberUsername(username, remember);
+        enterStudentSession(result.user, true);
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    };
+
+    window.handleStudentLogin = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value;
+      const remember = document.getElementById("login-remember").checked;
+
+      try {
+        const result = await backendApi("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ username, password })
+        });
+        rememberUsername(result.user.username, remember);
+        enterStudentSession(result.user, !result.user.starterDone);
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    };
+
+    async function syncServerData() {
+      try {
+        const [postResult, reviewResult, leaderboardResult] = await Promise.all([
+          backendApi("/api/posts"),
+          backendApi("/api/reviews"),
+          backendApi("/api/leaderboard")
+        ]);
+        const builtInPosts = state.adminPosts.filter(post => String(post.id).startsWith("sample-"));
+        state.adminPosts = [...postResult.posts, ...builtInPosts];
+        const builtInReviews = state.reviews.filter(review => ["r1", "r2"].includes(review.id));
+        state.reviews = [...reviewResult.reviews, ...builtInReviews];
+        state.leaderboard = leaderboardResult.students;
+        if (isAdminLoggedIn) {
+          const activityResult = await backendApi("/api/admin/activity");
+          state.activityLogs = activityResult.logs;
+        }
+        renderPastQuestions2026();
+        renderEmptyArchive2025();
+        renderTopicNotes();
+        renderAdminManageList();
+        renderReviews();
+        renderAdminActivityFeed();
+        updateWeeklyTopStudentUI();
+        renderLeaderboardAndBadges();
+      } catch (error) {
+        console.error("Could not load website data from the server:", error);
+        showToast("Some shared website data could not be loaded. Please refresh and try again.", "warning");
+      }
+    }
+
+    async function initializeBackendSession() {
+      try {
+        const result = await backendApi("/api/auth/me");
+        if (result.user?.role === "admin") {
+          isAdminLoggedIn = true;
+        } else if (result.user) {
+          enterStudentSession(result.user, false);
+        }
+        await syncServerData();
+        renderSavedUsernameRecommendations();
+      } catch (error) {
+        console.error("Could not restore the signed-in session:", error);
+        showToast("The backend is not reachable. Start the server and refresh this page.", "error");
+      }
+    }
+
+    function enterStudentSession(student, triggerStarter) {
+      currentUser = student;
+      activeGrade = student.grade || "Basic 6";
+      document.getElementById("auth-gate").classList.add("hidden");
+      document.getElementById("student-portal").classList.remove("hidden");
+      document.getElementById("student-header-bar").classList.remove("hidden");
+      document.getElementById("student-header-bar").classList.add("flex");
+      document.getElementById("main-nav").classList.remove("hidden");
+
+      logStudentActivity(`Logged into student portal (${student.grade})`);
+      refreshStudentUI();
+      selectGrade(activeGrade);
+      syncServerData();
+
+      if (triggerStarter) {
+        openStarterQuizModal();
+      } else {
+        showToast(`Welcome back, ${student.username}!`, "success");
+      }
+    }
+
+    window.logoutStudent = async function() {
+      if (currentUser) {
+        logStudentActivity("Logged out of portal");
+      }
+      try {
+        await backendApi("/api/auth/logout", { method: "POST" });
+      } catch (error) {
+        console.error("Could not revoke the server session:", error);
+        showToast("The server could not confirm logout. Close this browser if it is shared.", "warning");
+      }
+      currentUser = null;
+      document.getElementById("auth-gate").classList.remove("hidden");
+      document.getElementById("student-portal").classList.add("hidden");
+      document.getElementById("student-header-bar").classList.add("hidden");
+      document.getElementById("main-nav").classList.add("hidden");
+      renderSavedUsernameRecommendations();
+      updateWeeklyTopStudentUI();
+      showToast("You have logged out safely.", "info");
+    };
+
+    window.handleAdminLogin = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById("admin-user-input").value.trim();
+      const password = document.getElementById("admin-pass-input").value;
+      try {
+        await backendApi("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({ username, password })
+        });
+        isAdminLoggedIn = true;
+        document.getElementById("admin-login-view").classList.add("hidden");
+        document.getElementById("admin-dashboard-view").classList.remove("hidden");
+        await syncServerData();
+        renderAdminManageList();
+        showToast("Administrator signed in.", "success");
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    };
+
+    // =========================================================================
+    // MANDATORY 5-QUESTION COMPUTING STARTER QUIZ
+    // =========================================================================
+    async function openStarterQuizModal() {
+      const modal = document.getElementById("starter-quiz-modal");
+      const container = document.getElementById("starter-questions-container");
+      modal.classList.remove("hidden");
+      container.innerHTML = `<p class="text-sm text-slate-600">Loading your starter quiz…</p>`;
+      try {
+        const challenge = await backendApi("/api/student/quizzes/starter/start", {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+        currentStarterAttemptId = challenge.attemptId;
+        currentStarterQuestions = challenge.questions;
+        container.innerHTML = currentStarterQuestions.map((item, idx) => `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="font-bold text-xs sm:text-sm text-slate-900 mb-2">${escapeHTML(item.q)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.opts.map((opt, oIdx) => `
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer text-xs font-semibold">
+                  <input type="radio" name="starter-q-${idx}" value="${oIdx}" class="text-indigo-600" />
+                  <span>${escapeHTML(opt)}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+      } catch (error) {
+        currentStarterAttemptId = null;
+        container.textContent = error.message;
+      }
+    }
+
+    window.submitStarterQuiz = async function() {
+      if (!currentStarterAttemptId) {
+        document.getElementById("starter-quiz-feedback").textContent = "Start a new quiz before submitting.";
+        return;
+      }
+      const answers = currentStarterQuestions.map((_item, idx) => {
+        const selected = document.querySelector(`input[name="starter-q-${idx}"]:checked`);
+        return selected ? Number.parseInt(selected.value, 10) : null;
+      });
+
+      if (answers.some(answer => answer === null)) {
+        document.getElementById("starter-quiz-feedback").textContent = "Please answer all 5 computing starter questions before continuing.";
+        return;
+      }
+
+      try {
+        const result = await backendApi("/api/student/quizzes/starter/submit", {
+          method: "POST",
+          body: JSON.stringify({ attemptId: currentStarterAttemptId, answers })
+        });
+        currentStarterAttemptId = null;
+        document.getElementById("starter-quiz-modal").classList.add("hidden");
+        applyServerProgress(result, "Completed the computing starter quiz");
+      } catch (error) {
+        document.getElementById("starter-quiz-feedback").textContent = error.message;
+      }
+    };
+
+    function applyServerProgress(result, activityDescription) {
+      if (!currentUser || !result.progress) return;
+      Object.assign(currentUser, result.progress);
+      saveState();
+      refreshStudentUI();
+      if (result.awarded) {
+        showToast(`+${result.pointsAwarded} Points Earned! ${activityDescription}`, "success");
+        logStudentActivity(`Earned +${result.pointsAwarded} pts for: ${activityDescription}`);
+      } else {
+        showToast("This activity was already completed; no additional points were awarded.", "warning");
+      }
+    }
+
+    async function requestPointAward(endpoint, payload, activityDescription) {
+      if (!currentUser) return null;
+      const result = await backendApi(endpoint, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      applyServerProgress(result, activityDescription);
+      return result;
+    }
+
+    function refreshStudentUI() {
+      if (!currentUser) return;
+      document.getElementById("header-points").textContent = currentUser.points;
+      document.getElementById("header-username").textContent = currentUser.username;
+      document.getElementById("header-grade").textContent = currentUser.grade;
+
+      // Badges
+      const earned = BADGES_CATALOG.filter(b => currentUser.points >= b.reqPts);
+      document.getElementById("badge-count-pill").textContent = `${earned.length} / ${BADGES_CATALOG.length} Badges`;
+      const miniRow = document.getElementById("mini-badges-row");
+      miniRow.innerHTML = earned.length
+        ? earned.map(b => `<span class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold ${b.color}"><i class="fa-solid ${b.icon} mr-1"></i>${escapeHTML(b.name)}</span>`).join("")
+        : `<span class="text-xs text-slate-400 italic">Earn 10 points to unlock your first badge!</span>`;
+
+      updateWeeklyTopStudentUI();
+      renderLeaderboardAndBadges();
+    }
+
+    function updateWeeklyTopStudentUI() {
+      const top = state.leaderboard[0] || { username: "Be the First Star!", grade: "", points: 0 };
+      const label = top.grade ? `${top.username} (${top.grade})` : top.username;
+      const ptsLabel = `${top.points || 0} Points Earned This Week`;
+
+      const authName = document.getElementById("auth-weekly-star-name");
+      const authPts = document.getElementById("auth-weekly-star-pts");
+      if (authName) authName.textContent = label;
+      if (authPts) authPts.textContent = ptsLabel;
+
+      const banName = document.getElementById("banner-top-student");
+      const banPts = document.getElementById("banner-top-points");
+      if (banName) banName.textContent = label;
+      if (banPts) banPts.textContent = ptsLabel;
+    }
+
+    // =========================================================================
+    // TAB SWITCHING & CURRICULUM BROWSER
+    // =========================================================================
+    window.switchTab = function(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = "nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition bg-blue-600 text-white shadow";
+        } else {
+          btn.className = "nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition text-slate-700 hover:bg-white";
+        }
+      });
+
+      logStudentActivity(`Navigated to tab: ${tabName}`);
+
+      if (tabName === "topic-notes") renderTopicNotes();
+      if (tabName === "past-2026") renderPastQuestions2026();
+      if (tabName === "past-2025-empty") renderEmptyArchive2025();
+      if (tabName === "ai-bank") renderAIBank();
+      if (tabName === "leaderboard") renderLeaderboardAndBadges();
+      if (tabName === "english-lab") {
+        loadSpellingWord();
+        loadReadingPassage();
+      }
+    };
+
+    window.selectGrade = function(grade) {
+      activeGrade = grade;
+      activeTopicIndex = 0;
+      document.querySelectorAll(".grade-btn").forEach(btn => {
+        if (btn.dataset.gradeBtn === grade) {
+          btn.className = "grade-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-blue-600 text-white shadow";
+        } else {
+          btn.className = "grade-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition text-slate-600 hover:bg-white";
+        }
+      });
+      logStudentActivity(`Selected class: ${grade}`);
+      renderTopicsList();
+    };
+
+    window.selectSubject = function(subj) {
+      activeSubject = subj;
+      activeTopicIndex = 0;
+      document.querySelectorAll(".subj-btn").forEach(btn => {
+        if (btn.dataset.subjBtn === subj) {
+          btn.className = "subj-btn p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition";
+        } else {
+          btn.className = "subj-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:border-blue-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+        }
+      });
+      logStudentActivity(`Selected subject: ${subj} (${activeGrade})`);
+      renderTopicsList();
+    };
+
+    function renderTopicsList() {
+      // Ensure subject button styling matches activeSubject
+      document.querySelectorAll(".subj-btn").forEach(btn => {
+        if (btn.dataset.subjBtn === activeSubject) {
+          btn.className = "subj-btn p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition";
+        } else {
+          btn.className = "subj-btn p-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 hover:border-blue-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition";
+        }
+      });
+
+      const topics = (GES_CURRICULUM[activeGrade] && GES_CURRICULUM[activeGrade][activeSubject]) || [];
+      document.getElementById("topics-list-heading").textContent = `${activeGrade} • ${activeSubject} Topics`;
+      document.getElementById("topics-count-badge").textContent = `${topics.length} Topics`;
+
+      const container = document.getElementById("topics-list-container");
+      container.innerHTML = topics.map((t, idx) => {
+        const legacyTaskKey = `topic:${activeGrade}:${activeSubject}:${t.title}`;
+        const taskKey = `topic:${activeGrade}:${activeSubject}:index:${idx}`;
+        const isDone = currentUser && currentUser.completedTasks?.some(
+          task => task === legacyTaskKey || task === taskKey
+        );
+        const isSelected = idx === activeTopicIndex;
+        return `
+          <div onclick="openTopic(${idx})" class="pop-hover cursor-pointer rounded-2xl p-4 border-2 transition ${isSelected ? 'border-blue-600 bg-blue-50/80 shadow-md' : 'border-slate-200 bg-white hover:border-blue-300'}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHTML(t.strand)}</span>
+              ${isDone
+                ? `<span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full"><i class="fa-solid fa-circle-check mr-1"></i>Points Claimed</span>`
+                : `<span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">+20 Pts</span>`}
+            </div>
+            <h4 class="font-extrabold text-sm text-slate-900">${escapeHTML(t.title)}</h4>
+            <p class="text-xs text-slate-500 line-clamp-2 mt-1">${escapeHTML(t.summary)}</p>
+          </div>
+        `;
+      }).join("");
+
+      if (topics.length > 0) {
+        openTopic(activeTopicIndex, true);
+      }
+    }
+
+    window.openTopic = async function(idx, silent = false) {
+      const loadSequence = ++topicLoadSequence;
+      activeTopicIndex = idx;
+      const topics = GES_CURRICULUM[activeGrade][activeSubject];
+      const topicObj = topics[idx];
+      if (!topicObj) return;
+
+      if (!silent) {
+        logStudentActivity(`Opened topic: ${topicObj.title} (${activeGrade} ${activeSubject})`);
+        // Highlight active card
+        renderTopicsList();
+        return;
+      }
+
+      const legacyTaskKey = `topic:${activeGrade}:${activeSubject}:${topicObj.title}`;
+      const taskKey = `topic:${activeGrade}:${activeSubject}:index:${idx}`;
+      const isAlreadyCompleted = currentUser && currentUser.completedTasks?.some(
+        task => task === legacyTaskKey || task === taskKey
+      );
+      const ws = document.getElementById("topic-workspace");
+      currentTopicAttemptId = null;
+      ws.innerHTML = `<p class="text-sm text-slate-600">Loading topic questions…</p>`;
+      let challenge;
+      try {
+        challenge = await backendApi("/api/student/quizzes/topic/start", {
+          method: "POST",
+          body: JSON.stringify({ grade: activeGrade, subject: activeSubject, topicIndex: idx })
+        });
+      } catch (error) {
+        if (loadSequence === topicLoadSequence) {
+          ws.textContent = error.message;
+          showToast(error.message, "error");
+        }
+        return;
+      }
+      if (loadSequence !== topicLoadSequence) return;
+      currentTopicAttemptId = challenge.attemptId;
+      const { objectives, theory } = challenge;
+
+      ws.innerHTML = `
+        <div class="border-b border-slate-200 pb-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-xs font-extrabold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">${escapeHTML(activeGrade)}</span>
+              <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${escapeHTML(activeSubject)}</span>
+              <span class="text-xs font-bold text-slate-500">${escapeHTML(topicObj.strand)}</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">${escapeHTML(topicObj.title)}</h2>
+          </div>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs shrink-0 no-print">
+            <i class="fa-solid fa-print mr-1"></i> Export / Print Notes
+          </button>
+        </div>
+
+        <!-- Study Notes Box -->
+        <div class="bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-2xl p-4 mb-6">
+          <h4 class="text-xs font-extrabold uppercase text-amber-900 mb-1"><i class="fa-solid fa-lightbulb mr-1"></i> GES Lesson Summary & Key Objectives</h4>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHTML(topicObj.summary)}</p>
+        </div>
+
+        <!-- Status Lock Banner -->
+        <div class="mb-5 p-3 rounded-2xl text-xs font-bold flex items-center justify-between ${isAlreadyCompleted ? 'bg-emerald-50 border border-emerald-300 text-emerald-800' : 'bg-indigo-50 border border-indigo-200 text-indigo-900'}">
+          <span>
+            ${isAlreadyCompleted
+              ? '<i class="fa-solid fa-lock mr-1.5"></i> You already completed this topic and claimed its points. Redoing gives 0 extra points.'
+              : '<i class="fa-solid fa-star mr-1.5 text-amber-500"></i> Attempt at least 10 Objectives + 2 Theory Questions below to earn +20 Points!'}
+          </span>
+          <span class="font-black">20 Questions</span>
+        </div>
+
+        <!-- PART 1: 15 OBJECTIVE QUESTIONS -->
+        <div class="space-y-4 mb-8">
+          <h3 class="font-extrabold text-base text-blue-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs">A</span>
+            Section A: 15 Objective Questions (Multiple Choice)
+          </h3>
+          ${objectives.map((item, qIdx) => `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-xs sm:text-sm text-slate-900 mb-2.5">${qIdx + 1}. ${escapeHTML(item.q)}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${item.opts.map((opt, oIdx) => `
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-xs font-medium">
+                    <input type="radio" name="topic-obj-${qIdx}" value="${oIdx}" />
+                    <span><strong>${String.fromCharCode(65 + oIdx)}.</strong> ${escapeHTML(opt)}</span>
+                  </label>
+                `).join("")}
+              </div>
+              <div id="obj-feedback-${qIdx}" class="hidden mt-2 text-xs font-extrabold"></div>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- PART 2: 5 THEORY QUESTIONS -->
+        <div class="space-y-4 mb-6">
+          <h3 class="font-extrabold text-base text-emerald-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">B</span>
+            Section B: 5 Theory & Structured Questions
+          </h3>
+          ${theory.map((th, tIdx) => `
+            <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200">
+              <p class="font-bold text-xs sm:text-sm text-slate-900 mb-2">Q${tIdx + 1}. ${escapeHTML(th.q)}</p>
+              <textarea id="topic-theory-${tIdx}" rows="2" placeholder="Write your structured answer here..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+              <div id="theory-guide-${tIdx}" class="hidden mt-2 p-2.5 rounded-xl bg-white border border-emerald-300 text-xs text-emerald-900"></div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 no-print">
+          <div id="topic-score-summary" class="text-sm font-extrabold text-slate-800"></div>
+          <button onclick="gradeCurrentTopic(${idx})" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white font-extrabold text-sm shadow-lg">
+            <i class="fa-solid fa-check-circle mr-1.5"></i> Submit All 20 Answers & Claim Points
+          </button>
+        </div>
+      `;
+    };
+
+    window.gradeCurrentTopic = async function(topicIndex) {
+      const grade = activeGrade;
+      const subject = activeSubject;
+      const topic = GES_CURRICULUM[grade]?.[subject]?.[topicIndex];
+      if (!topic || !currentTopicAttemptId) {
+        showToast("Start or reopen this topic to get a new quiz attempt.", "warning");
+        return;
+      }
+      const topicTitle = topic.title;
+      const answers = Array.from({ length: 15 }, (_item, index) => {
+        const selected = document.querySelector(`input[name="topic-obj-${index}"]:checked`);
+        return selected ? Number.parseInt(selected.value, 10) : null;
+      });
+      const theoryAnswers = Array.from({ length: 5 }, (_item, index) =>
+        document.getElementById(`topic-theory-${index}`).value
+      );
+      const answeredObjectives = answers.filter(answer => answer !== null).length;
+      const answeredTheory = theoryAnswers.filter(answer => answer.trim().length > 2).length;
+      const summary = document.getElementById("topic-score-summary");
+      summary.textContent = `Objectives answered: ${answeredObjectives}/15 • Theory attempted: ${answeredTheory}/5`;
+
+      if (answeredObjectives < 10 || answeredTheory < 2) {
+        showToast("Please answer at least 10 objectives and 2 theory questions to claim topic points!", "warning");
+        return;
+      }
+
+      try {
+        const result = await backendApi("/api/student/quizzes/topic/submit", {
+          method: "POST",
+          body: JSON.stringify({
+            attemptId: currentTopicAttemptId,
+            answers,
+            theoryAnswers
+          })
+        });
+        currentTopicAttemptId = null;
+        result.correctAnswers.forEach((correctIndex, index) => {
+          const feedback = document.getElementById(`obj-feedback-${index}`);
+          const selected = answers[index];
+          feedback.classList.remove("hidden");
+          if (selected === null) {
+            feedback.className = "mt-2 text-xs font-extrabold text-amber-700";
+            feedback.textContent = `Unanswered. Correct option: ${String.fromCharCode(65 + correctIndex)}`;
+          } else if (selected === correctIndex) {
+            feedback.className = "mt-2 text-xs font-extrabold text-emerald-700";
+            feedback.textContent = "✓ Correct!";
+          } else {
+            feedback.className = "mt-2 text-xs font-extrabold text-rose-600";
+            feedback.textContent = `✗ Incorrect. Correct option: ${String.fromCharCode(65 + correctIndex)}`;
+          }
+        });
+        for (let index = 0; index < result.theoryGuides.length; index++) {
+          const guide = document.getElementById(`theory-guide-${index}`);
+          guide.innerHTML = `<strong>Marking Scheme Guide:</strong> ${escapeHTML(result.theoryGuides[index])}`;
+          guide.classList.remove("hidden");
+        }
+        summary.textContent = `Objectives Score: ${result.score}/${result.total} • Theory Attempted: ${answeredTheory}/5`;
+        applyServerProgress(result, `Completed Topic: ${topicTitle} (${result.score}/${result.total} Obj)`);
+        renderTopicsList();
+      } catch (error) {
+        currentTopicAttemptId = null;
+        showToast(error.message, "error");
+      }
+    };
+
+    // =========================================================================
+    // ADMIN PORTAL — authentication is handled by a secure backend.
+    // =========================================================================
+    window.openAdminPortal = function() {
+      document.getElementById("admin-modal").classList.remove("hidden");
+      if (isAdminLoggedIn) {
+        document.getElementById("admin-login-view").classList.add("hidden");
+        document.getElementById("admin-dashboard-view").classList.remove("hidden");
+        renderAdminActivityFeed();
+        renderAdminManageList();
+      } else {
+        document.getElementById("admin-login-view").classList.remove("hidden");
+        document.getElementById("admin-dashboard-view").classList.add("hidden");
+      }
+    };
+
+    window.closeAdminPortal = function() {
+      document.getElementById("admin-modal").classList.add("hidden");
+    };
+
+    function parseDurationToMs(code) {
+      const map = {
+        "6h": 6 * 60 * 60 * 1000,
+        "3d": 3 * 24 * 60 * 60 * 1000,
+        "7d": 7 * 24 * 60 * 60 * 1000,
+        "90d": 90 * 24 * 60 * 60 * 1000
+      };
+      return map[code] || (7 * 24 * 60 * 60 * 1000);
+    }
+
+    function formatRemainingTime(expiresAt) {
+      const diff = expiresAt - Date.now();
+      if (diff <= 0) return "Expired";
+      const hrs = Math.floor(diff / (1000 * 60 * 60));
+      if (hrs < 24) return `${hrs}h left`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ${hrs % 24}h left`;
+    }
+
+    window.handleAdminPublish = async function(e) {
+      e.preventDefault();
+      const target = document.getElementById("admin-post-target").value;
+      const year = document.getElementById("admin-post-year").value;
+      const subject = document.getElementById("admin-post-subject").value;
+      const grade = document.getElementById("admin-post-grade").value;
+      const durationCode = document.getElementById("admin-post-duration").value;
+      const title = document.getElementById("admin-post-title").value.trim();
+      const content = document.getElementById("admin-post-content").value.trim();
+      const answers = document.getElementById("admin-post-answers").value.trim();
+      const pdfInput = document.getElementById("admin-post-pdf");
+      const pdfFile = pdfInput.files && pdfInput.files[0] ? pdfInput.files[0] : null;
+      if (pdfFile && pdfFile.size > 5 * 1024 * 1024) {
+        showToast("Choose a PDF file that is 5 MB or smaller.", "warning");
+        return;
+      }
+
+      const now = Date.now();
+      const post = {
+        id: "post_" + now,
+        target,
+        year,
+        subject,
+        grade,
+        title,
+        content,
+        answers,
+        pdfName: pdfFile ? pdfFile.name : "",
+        pdfData: "",
+        createdAt: now,
+        expiresAt: now + parseDurationToMs(durationCode)
+      };
+
+      try {
+        if (pdfFile) {
+          post.pdfData = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(reader.error || new Error("Could not read the PDF file."));
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(pdfFile);
+          });
+        }
+        const result = await window.cloudSaveDoc("admin_posts", post.id, post);
+        state.adminPosts.unshift(result.post);
+        saveState();
+        e.target.reset();
+        renderAdminManageList();
+        renderPastQuestions2026();
+        renderEmptyArchive2025();
+        renderTopicNotes();
+        showToast(`Published "${title}" (${durationCode} timer active)!`, "success");
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    };
+
+    window.deleteAdminPost = async function(postId) {
+      try {
+        await window.cloudDeleteDoc("admin_posts", postId);
+        state.adminPosts = state.adminPosts.filter(p => p.id !== postId);
+        saveState();
+        renderAdminManageList();
+        renderPastQuestions2026();
+        renderEmptyArchive2025();
+        renderTopicNotes();
+        showToast("Post removed.", "info");
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    };
+
+    function getActiveAdminPosts() {
+      const now = Date.now();
+      return state.adminPosts.filter(p => p.expiresAt > now);
+    }
+
+
+    // Lists every curriculum topic, showing a note only when Admin has published one.
+    window.renderTopicNotes = function() {
+      const container = document.getElementById("topic-notes-list");
+      if (!container || typeof GES_CURRICULUM === "undefined") return;
+      const grade = document.getElementById("notes-grade-filter")?.value || activeGrade || "Basic 6";
+      const subject = document.getElementById("notes-subject-filter")?.value || activeSubject || "Mathematics";
+      const topics = (GES_CURRICULUM[grade] && GES_CURRICULUM[grade][subject]) || [];
+      const posts = getActiveAdminPosts().filter(p =>
+        p.target === "topic-notes" && p.grade === grade && p.subject === subject
+      );
+      container.innerHTML = topics.map(topic => {
+        const post = posts.find(p => p.title === topic.title) || posts.find(p => p.title === topic.title.replace(/^\\d+\\.\\s*/, ""));
+        return `<article class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div><p class="text-[11px] font-extrabold uppercase text-emerald-700">${escapeHTML(topic.strand || subject)}</p>
+            <h3 class="font-extrabold text-slate-900 mt-1">${escapeHTML(topic.title)}</h3></div>
+            <span class="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-full ${post ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${post ? "Notes available" : "Awaiting admin post"}</span>
+          </div>
+          ${post ? `<div class="mt-3 whitespace-pre-wrap rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-sm text-slate-700">${escapeHTML(post.content)}</div>
+            ${post.pdfUrl ? `<a href="${escapeHTML(post.pdfUrl)}" target="_blank" rel="noopener" class="mt-2 block text-xs text-indigo-700 font-bold underline"><i class="fa-solid fa-file-pdf mr-1"></i>${escapeHTML(post.pdfName || "Download PDF")}</a>` : post.pdfName ? `<p class="mt-2 text-xs text-indigo-700 font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>${escapeHTML(post.pdfName)}</p>` : ""}`
+            : `<p class="mt-2 text-xs text-slate-400">The administrator has not published notes for this topic yet.</p>`}
+        </article>`;
+      }).join("") || `<p class="text-center text-slate-500 py-8">No topics are listed for this selection.</p>`;
+    };
+
+    function renderAdminActivityFeed() {
+      const feed = document.getElementById("admin-activity-feed");
+      const countBadge = document.getElementById("admin-log-count");
+      if (!feed) return;
+      countBadge.textContent = `${state.activityLogs.length} Events`;
+      feed.innerHTML = state.activityLogs.map(log => {
+        const timeStr = new Date(log.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return `
+          <div class="p-2 rounded-xl bg-slate-800/90 border border-slate-700 flex items-start justify-between gap-2">
+            <div>
+              <span class="font-extrabold text-emerald-400">${escapeHTML(log.actor)}:</span>
+              <span class="text-slate-200">${escapeHTML(log.action)}</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">${timeStr}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminManageList() {
+      const list = document.getElementById("admin-posts-manage-list");
+      if (!list) return;
+      const active = getActiveAdminPosts();
+      if (active.length === 0) {
+        list.innerHTML = `<p class="text-slate-400 italic">No active timed posts right now.</p>`;
+        return;
+      }
+      list.innerHTML = active.map(p => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-slate-900">${escapeHTML(p.title)}</p>
+            <p class="text-[11px] text-slate-500">${escapeHTML(p.subject)} • ${escapeHTML(p.year)} • <span class="text-amber-700 font-bold">${formatRemainingTime(p.expiresAt)}</span></p>
+          </div>
+          <button onclick="deleteAdminPost('${escapeHTML(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // PAST QUESTIONS (2020-2026) & EMPTY 2020-2025 ARCHIVE RENDERERS
+    // =========================================================================
+    function renderPastQuestions2026() {
+      const subjFilter = document.getElementById("filter-pq-subject").value;
+      const yearFilter = document.getElementById("filter-pq-year").value;
+      const container = document.getElementById("past-questions-2026-list");
+
+      const posts = getActiveAdminPosts().filter(p => {
+        if (p.target !== "2020-2026") return false;
+        if (subjFilter !== "ALL" && p.subject !== subjFilter) return false;
+        if (yearFilter !== "ALL" && p.year !== yearFilter) return false;
+        return true;
+      });
+
+      if (posts.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 font-semibold">No active Past Questions match this filter yet. Check back soon or contact 0557891598.</div>`;
+        return;
+      }
+
+      container.innerHTML = posts.map(p => `
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex gap-1.5">
+                <span class="text-[11px] font-extrabold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">${escapeHTML(p.subject)}</span>
+                <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${escapeHTML(p.year)}</span>
+              </div>
+              <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+                <i class="fa-regular fa-clock mr-1"></i>${formatRemainingTime(p.expiresAt)}
+              </span>
+            </div>
+            <h3 class="font-extrabold text-base text-slate-900 mb-2">${escapeHTML(p.title)}</h3>
+            <pre class="whitespace-pre-wrap font-sans text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3">${escapeHTML(p.content)}</pre>
+            ${p.pdfUrl ? `<a href="${escapeHTML(p.pdfUrl)}" target="_blank" rel="noopener" class="text-xs font-bold text-indigo-700 underline mb-2"><i class="fa-solid fa-file-pdf text-rose-600 mr-1"></i>Download PDF: ${escapeHTML(p.pdfName || "Learning resource")}</a>` : p.pdfName ? `<div class="text-xs font-bold text-indigo-700 mb-2"><i class="fa-solid fa-file-pdf text-rose-600 mr-1"></i>${escapeHTML(p.pdfName)}</div>` : ""}
+          </div>
+          ${p.answers ? `
+            <details class="mt-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
+              <summary class="font-extrabold text-emerald-800 cursor-pointer">View Official Answers / Marking Scheme</summary>
+              <pre class="whitespace-pre-wrap font-sans text-emerald-950 mt-2">${escapeHTML(p.answers)}</pre>
+            </details>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderEmptyArchive2025() {
+      const subjFilter = document.getElementById("filter-empty-archive-subj").value;
+      const container = document.getElementById("empty-archive-2025-container");
+
+      const posts = getActiveAdminPosts().filter(p => {
+        if (p.target !== "2020-2025-archive") return false;
+        if (subjFilter !== "ALL" && p.subject !== subjFilter) return false;
+        return true;
+      });
+
+      if (posts.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-14 px-4 rounded-2xl border-2 border-dashed border-purple-200 bg-purple-50/40">
+            <i class="fa-solid fa-inbox text-4xl text-purple-400 mb-3"></i>
+            <h3 class="font-extrabold text-slate-800 text-base">This 2020–2025 Past Question Page is Currently Empty</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+              Questions for Mathematics, Science, Social Studies, English Language, and Computing (2020–2025) will appear here as soon as the administrator uploads them.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">` + posts.map(p => `
+        <div class="rounded-2xl bg-white border border-purple-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">${escapeHTML(p.subject)} • ${escapeHTML(p.year)}</span>
+            <span class="text-[11px] font-bold text-amber-700">${formatRemainingTime(p.expiresAt)}</span>
+          </div>
+          <h4 class="font-extrabold text-sm text-slate-900 mb-2">${escapeHTML(p.title)}</h4>
+          <pre class="whitespace-pre-wrap font-sans text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border">${escapeHTML(p.content)}</pre>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    // =========================================================================
+    // AI VISION MATH PHOTO SOLVER & MARKER
+    // =========================================================================
+    window.handleMathPhotoUpload = function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const dataUrl = ev.target.result;
+        currentMathPhotoBase64 = dataUrl.split(",")[1];
+        currentMathPhotoMimeType = file.type;
+        document.getElementById("math-photo-preview").src = dataUrl;
+        document.getElementById("math-photo-preview-wrap").classList.remove("hidden");
+        document.getElementById("math-photo-placeholder").classList.add("hidden");
+        logStudentActivity("Captured/uploaded a math book photo for AI marking");
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.gradeMathPhotoWithAI = async function() {
+      const resultBox = document.getElementById("math-ai-result");
+      const statusPill = document.getElementById("math-ai-status");
+      const questionHint = document.getElementById("math-photo-question").value.trim();
+
+      if (!currentMathPhotoBase64 && !questionHint) {
+        showToast("Please snap a photo of your math solving or type the question first!", "warning");
+        return;
+      }
+
+      statusPill.textContent = "Analyzing...";
+      statusPill.className = "text-[11px] bg-amber-500 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full";
+      resultBox.innerHTML = `<p class="text-amber-300 font-bold"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Examining your handwritten workings step-by-step...</p>`;
+
+      try {
+        const result = await backendApi("/api/student/math-marker", {
+          method: "POST",
+          body: JSON.stringify({
+            imageData: currentMathPhotoBase64,
+            mimeType: currentMathPhotoMimeType,
+            question: questionHint
+          })
+        });
+        statusPill.textContent = "Marked by AI";
+        statusPill.className = "text-[11px] bg-emerald-500 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full";
+        resultBox.innerHTML = `<div class="whitespace-pre-wrap text-xs sm:text-sm text-slate-100">${escapeHTML(result.feedback)}</div>`;
+        if (currentMathPhotoBase64 && result.progress) {
+          applyServerProgress(result, "Submitted a math-solving photo");
+        }
+      } catch (error) {
+        statusPill.textContent = "Unavailable";
+        statusPill.className = "text-[11px] bg-sky-400 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full";
+        resultBox.innerHTML = `
+          <p class="font-bold text-amber-300">${escapeHTML(error.message)}</p>
+          <p class="text-xs text-slate-300 mt-2">No points were awarded. Please try again later or review your work with a teacher.</p>
+        `;
+      }
+    };
+
+    // =========================================================================
+    // ENGLISH SPELLING QUIZ & VOICE AUDIO READING STUDIO
+    // =========================================================================
+    window.loadSpellingWord = async function() {
+      const loadSequence = ++spellingLoadSequence;
+      const grade = document.getElementById("spelling-grade-select").value;
+      const wordIndex = currentSpellingIdx % 5;
+      currentSpellingAttemptId = null;
+      document.getElementById("spelling-hint-text").textContent = "Loading spelling clue…";
+      document.getElementById("spelling-user-input").value = "";
+      document.getElementById("spelling-feedback").textContent = "";
+      try {
+        const challenge = await backendApi("/api/student/quizzes/spelling/start", {
+          method: "POST",
+          body: JSON.stringify({ grade, wordIndex })
+        });
+        if (loadSequence !== spellingLoadSequence) return;
+        currentSpellingAttemptId = challenge.attemptId;
+        document.getElementById("spelling-hint-text").textContent = `Definition Clue: ${challenge.hint}`;
+        document.getElementById("spelling-progress").textContent =
+          `Word ${challenge.wordIndex + 1} of ${challenge.total} (${grade})`;
+      } catch (error) {
+        if (loadSequence === spellingLoadSequence) {
+          document.getElementById("spelling-hint-text").textContent = error.message;
+          showToast(error.message, "error");
+        }
+      }
+    };
+
+    window.speakCurrentSpellingWord = async function() {
+      if ("speechSynthesis" in window) {
+        if (!currentSpellingAttemptId) {
+          showToast("Load a spelling word before playing its audio.", "warning");
+          return;
+        }
+        let challenge;
+        try {
+          challenge = await backendApi("/api/student/quizzes/spelling/speak", {
+            method: "POST",
+            body: JSON.stringify({ attemptId: currentSpellingAttemptId })
+          });
+        } catch (error) {
+          showToast(error.message, "error");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(`Spell the word: ${challenge.word}. ${challenge.hint}`);
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+        logStudentActivity("Listened to an English spelling word");
+      } else {
+        showToast("Audio speech not supported in this browser.", "warning");
+      }
+    };
+
+    window.checkSpellingAnswer = async function() {
+      const typed = document.getElementById("spelling-user-input").value.trim().toUpperCase();
+      const fb = document.getElementById("spelling-feedback");
+
+      if (!typed) return;
+      if (!currentSpellingAttemptId) {
+        showToast("Load a spelling word before submitting an answer.", "warning");
+        return;
+      }
+      try {
+        const result = await backendApi("/api/student/quizzes/spelling/submit", {
+          method: "POST",
+          body: JSON.stringify({ attemptId: currentSpellingAttemptId, answer: typed })
+        });
+        if (result.correct) {
+          currentSpellingAttemptId = null;
+          applyServerProgress(result, "Completed an English spelling word");
+          fb.className = "mt-3 text-xs font-extrabold text-emerald-700";
+          fb.textContent = `Correct! "${result.word}" is spelled accurately.`;
+        } else {
+          currentSpellingAttemptId = result.attemptId;
+          fb.className = "mt-3 text-xs font-extrabold text-rose-600";
+          fb.textContent = `✗ Not quite. You typed "${typed}". Try listening again or click Next Word.`;
+        }
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    };
+
+    window.nextSpellingWord = function() {
+      currentSpellingIdx++;
+      loadSpellingWord();
+    };
+
+    window.loadReadingPassage = function() {
+      const idx = parseInt(document.getElementById("reading-passage-select").value, 10) || 0;
+      const p = READING_PASSAGES[idx];
+      readingLoadSequence++;
+      currentReadingAttemptId = null;
+      document.getElementById("reading-quiz-panel").classList.add("hidden");
+      document.getElementById("reading-quiz-questions").innerHTML = "";
+      document.getElementById("reading-title").textContent = p.title;
+      document.getElementById("reading-passage-body").textContent = p.text;
+    };
+
+    async function startReadingQuiz(passageIndex, loadSequence) {
+      if (loadSequence !== readingLoadSequence) return;
+      const panel = document.getElementById("reading-quiz-panel");
+      const status = document.getElementById("reading-quiz-status");
+      const questions = document.getElementById("reading-quiz-questions");
+      const submit = document.getElementById("reading-quiz-submit");
+      currentReadingAttemptId = null;
+      panel.classList.remove("hidden");
+      status.textContent = "Loading your comprehension check…";
+      questions.innerHTML = "";
+      submit.classList.add("hidden");
+      try {
+        const challenge = await backendApi("/api/student/quizzes/reading/start", {
+          method: "POST",
+          body: JSON.stringify({ passageIndex })
+        });
+        if (loadSequence !== readingLoadSequence) return;
+        currentReadingAttemptId = challenge.attemptId;
+        status.textContent = "Answer all three questions. You need at least 2 correct to earn 5 points.";
+        questions.innerHTML = challenge.questions.map((question, questionIndex) => `
+          <div class="p-3 rounded-xl bg-white border border-sky-200">
+            <p class="text-xs font-bold text-slate-900 mb-2">${questionIndex + 1}. ${escapeHTML(question.q)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${question.opts.map((option, optionIndex) => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 text-xs cursor-pointer">
+                  <input type="radio" name="reading-q-${questionIndex}" value="${optionIndex}" />
+                  <span>${escapeHTML(option)}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+        submit.classList.remove("hidden");
+      } catch (error) {
+        if (loadSequence === readingLoadSequence) status.textContent = error.message;
+      }
+    }
+
+    window.submitReadingQuiz = async function() {
+      const attemptId = currentReadingAttemptId;
+      if (!attemptId) {
+        showToast("Listen to the passage to start a new comprehension check.", "warning");
+        return;
+      }
+      const answers = Array.from({ length: 3 }, (_item, questionIndex) => {
+        const selected = document.querySelector(`input[name="reading-q-${questionIndex}"]:checked`);
+        return selected ? Number.parseInt(selected.value, 10) : null;
+      });
+      if (answers.some(answer => answer === null)) {
+        document.getElementById("reading-quiz-status").textContent = "Please answer all three questions.";
+        return;
+      }
+      const loadSequence = readingLoadSequence;
+      const passageIndex = parseInt(document.getElementById("reading-passage-select").value, 10) || 0;
+      try {
+        const result = await backendApi("/api/student/quizzes/reading/submit", {
+          method: "POST",
+          body: JSON.stringify({ attemptId, answers })
+        });
+        if (loadSequence !== readingLoadSequence) return;
+        currentReadingAttemptId = null;
+        document.getElementById("reading-quiz-questions").innerHTML = "";
+        document.getElementById("reading-quiz-submit").classList.add("hidden");
+        if (result.correct) {
+          applyServerProgress(result, `Passed the reading comprehension check (${passageIndex + 1})`);
+          document.getElementById("reading-quiz-status").textContent = result.awarded
+            ? `Correct — ${result.score}/${result.total}. You earned 5 points.`
+            : `Correct — ${result.score}/${result.total}. You already received points for this passage.`;
+        } else {
+          document.getElementById("reading-quiz-status").textContent =
+            `You scored ${result.score}/${result.total}. Listen to the passage again to retry.`;
+        }
+      } catch (error) {
+        if (loadSequence === readingLoadSequence) {
+          currentReadingAttemptId = null;
+          document.getElementById("reading-quiz-status").textContent = error.message;
+        }
+      }
+    };
+
+    window.readPassageAloud = function() {
+      const idx = parseInt(document.getElementById("reading-passage-select").value, 10) || 0;
+      const p = READING_PASSAGES[idx];
+      const rate = parseFloat(document.getElementById("reading-rate").value) || 1.0;
+      if ("speechSynthesis" in window) {
+        const loadSequence = ++readingLoadSequence;
+        currentReadingAttemptId = null;
+        document.getElementById("reading-quiz-panel").classList.add("hidden");
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(`${p.title}. ${p.text}`);
+        utter.rate = rate;
+        utter.onend = () => {
+          startReadingQuiz(idx, loadSequence);
+        };
+        window.speechSynthesis.speak(utter);
+      } else {
+        showToast("Text-to-speech is unavailable on this device.", "warning");
+      }
+    };
+
+    window.stopReadingAloud = function() {
+      if ("speechSynthesis" in window) {
+        readingLoadSequence++;
+        currentReadingAttemptId = null;
+        document.getElementById("reading-quiz-panel").classList.add("hidden");
+        window.speechSynthesis.cancel();
+      }
+    };
+
+    // =========================================================================
+    // 30+ AI-GENERATED OBJECTIVES BANK RENDERER
+    // =========================================================================
+    function renderAIBank() {
+      const filter = document.getElementById("ai-bank-filter").value;
+      const list = document.getElementById("ai-bank-list");
+      const items = AI_OBJECTIVES_BANK.filter(item => filter === "ALL" || item.subj === filter);
+
+      list.innerHTML = items.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-extrabold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full">${escapeHTML(item.subj)}</span>
+            <span class="text-xs font-bold text-slate-400">Q${idx + 1}</span>
+          </div>
+          <p class="font-bold text-xs sm:text-sm text-slate-900 mb-2">${escapeHTML(item.q)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+            ${item.opts.map((opt, oIdx) => `
+              <div class="p-2 rounded-xl border ${showAllAIBankAnswers && oIdx === item.ans ? 'bg-emerald-50 border-emerald-400 font-extrabold text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                <strong>${String.fromCharCode(65 + oIdx)}.</strong> ${escapeHTML(opt)}
+                ${showAllAIBankAnswers && oIdx === item.ans ? ' ✓' : ''}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleAllAIBankAnswers = function() {
+      showAllAIBankAnswers = !showAllAIBankAnswers;
+      const btn = document.getElementById("toggle-ai-answers-btn");
+      btn.innerHTML = showAllAIBankAnswers
+        ? `<i class="fa-solid fa-eye-slash mr-1"></i> Hide Answers`
+        : `<i class="fa-solid fa-eye mr-1"></i> Show All Answers`;
+      renderAIBank();
+    };
+
+    // =========================================================================
+    // LEADERBOARD & FULL BADGES GALLERY
+    // =========================================================================
+    function renderLeaderboardAndBadges() {
+      const lb = document.getElementById("leaderboard-table");
+      if (lb) {
+        const sorted = state.leaderboard;
+        lb.innerHTML = sorted.map((s, idx) => `
+          <div class="p-3.5 rounded-2xl border flex items-center justify-between ${idx === 0 ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-white border-slate-200'}">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-700'}">
+                #${idx + 1}
+              </div>
+              <div>
+                <p class="font-extrabold text-sm text-slate-900">
+                  ${escapeHTML(s.username)} ${idx === 0 ? '<span class="text-[10px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full ml-1">Best of the Week</span>' : ''}
+                </p>
+                <p class="text-xs text-slate-500">${escapeHTML(s.grade)}</p>
+              </div>
+            </div>
+            <span class="font-black text-sm text-indigo-700">${s.points || 0} pts</span>
+          </div>
+        `).join("");
+      }
+
+      const gal = document.getElementById("full-badges-gallery");
+      if (gal && currentUser) {
+        gal.innerHTML = BADGES_CATALOG.map(b => {
+          const unlocked = (currentUser.points || 0) >= b.reqPts;
+          return `
+            <div class="p-3.5 rounded-2xl border ${unlocked ? b.color : 'bg-slate-50 border-slate-200 opacity-60'}">
+              <div class="flex items-center gap-2 mb-1">
+                <i class="fa-solid ${b.icon} text-base"></i>
+                <span class="font-extrabold text-xs">${escapeHTML(b.name)}</span>
+              </div>
+              <p class="text-[11px]">${escapeHTML(b.desc)}</p>
+              <p class="text-[10px] font-extrabold mt-1.5 uppercase">${unlocked ? '✓ Unlocked' : `Requires ${b.reqPts} pts`}</p>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // =========================================================================
+    // STUDENT & PARENT REVIEWS WALL (LAST SECTION)
+    // =========================================================================
+    window.submitReview = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const rating = parseInt(document.getElementById("review-rating").value, 10) || 5;
+      const text = document.getElementById("review-text").value.trim();
+      if (!text) return;
+
+      const rev = {
+        id: "rev_" + Date.now(),
+        author: `${currentUser.username} (${currentUser.grade})`,
+        rating,
+        text,
+        date: new Date().toLocaleDateString()
+      };
+      try {
+        const result = await window.cloudSaveDoc("reviews", rev.id, rev);
+        state.reviews.unshift(result.review);
+        saveState();
+        document.getElementById("review-text").value = "";
+        renderReviews();
+        applyServerProgress(result, "Shared a review");
+        showToast("Thank you for sharing your review!", "success");
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    };
+
+    function renderReviews() {
+      const container = document.getElementById("reviews-list");
+      if (!container) return;
+      container.innerHTML = state.reviews.map(r => `
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-extrabold text-xs text-slate-900">${escapeHTML(r.author)}</span>
+            <span class="text-xs text-amber-500">${"⭐".repeat(r.rating)}</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">"${escapeHTML(r.text)}"</p>
+          <p class="text-[10px] text-slate-400 mt-2">${escapeHTML(r.date)}</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // INITIALIZE ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      updateDailyQuote();
+      renderSavedUsernameRecommendations();
+      updateWeeklyTopStudentUI();
+      renderReviews();
+      renderAdminActivityFeed();
+      initializeBackendSession();
+    });
+  </script>
+</body>
+</html>

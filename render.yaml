@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: learning-with-joseph
+    runtime: node
+    region: frankfurt
+    plan: 0.5c-512mb
+    buildCommand: npm --prefix backend ci --include=dev && npm --prefix backend run build:css
+    startCommand: node --env-file-if-exists=backend/.env backend/server.js
+    healthCheckPath: /api/health
+    disk:
+      name: learning-with-joseph-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/app.sqlite
+      - key: AI_MARKER_ENABLED
+        value: "false"
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
